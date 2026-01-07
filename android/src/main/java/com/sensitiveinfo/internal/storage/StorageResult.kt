@@ -28,9 +28,9 @@ package com.sensitiveinfo.internal.storage
  * @property value The decrypted secret value (plaintext)
  * @property metadata Information about storage (security level, access control, timestamp, etc)
  *
- * @see StorageMetadata for metadata details
+ * @see StorageMetadataLegacy for metadata details
  */
-data class StorageResult(
+data class StorageResultLegacy(
     /**
      * The decrypted plaintext secret value.
      *
@@ -51,5 +51,5 @@ data class StorageResult(
      * - backend: Storage backend used ("preferences" for SharedPreferences)
      * - timestamp: Unix timestamp (seconds) when the secret was stored
      */
-    val metadata: StorageMetadata
+    val metadata: StorageMetadataLegacy
 )

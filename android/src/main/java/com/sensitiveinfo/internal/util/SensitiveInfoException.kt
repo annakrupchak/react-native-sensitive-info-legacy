@@ -10,9 +10,9 @@ package com.sensitiveinfo.internal.util
  * @param message Human-readable error description
  * @param cause Underlying exception (if wrapping another error)
  *
- * @see ErrorCode for complete list of error codes
+ * @see ErrorCodeLegacy for complete list of error codes
  */
-sealed class SensitiveInfoException(
+sealed class SensitiveInfoExceptionLegacy(
     val code: String,
     message: String,
     cause: Throwable? = null
@@ -25,7 +25,7 @@ sealed class SensitiveInfoException(
     class NotFound(
         keyName: String,
         service: String
-    ) : SensitiveInfoException(
+    ) : SensitiveInfoExceptionLegacy(
         code = "E_NOT_FOUND",
         message = "Secret '$keyName' not found in service '$service'"
     )
@@ -36,7 +36,7 @@ sealed class SensitiveInfoException(
      */
     class KeyInvalidated(
         keyAlias: String
-    ) : SensitiveInfoException(
+    ) : SensitiveInfoExceptionLegacy(
         code = "E_KEY_INVALIDATED",
         message = "Key '$keyAlias' has been invalidated (biometric enrollment changed?)",
         cause = null
@@ -46,7 +46,7 @@ sealed class SensitiveInfoException(
      * User canceled biometric authentication.
      * This is a normal user action.
      */
-    class AuthenticationCanceled : SensitiveInfoException(
+    class AuthenticationCanceled : SensitiveInfoExceptionLegacy(
         code = "E_AUTH_CANCELED",
         message = "User canceled authentication"
     )
@@ -56,7 +56,7 @@ sealed class SensitiveInfoException(
      */
     class AuthenticationFailed(
         reason: String
-    ) : SensitiveInfoException(
+    ) : SensitiveInfoExceptionLegacy(
         code = "E_AUTH_FAILED",
         message = "Biometric authentication failed: $reason"
     )
@@ -64,7 +64,7 @@ sealed class SensitiveInfoException(
     /**
      * Biometric is locked out after too many failed attempts.
      */
-    class BiometryLockout : SensitiveInfoException(
+    class BiometryLockout : SensitiveInfoExceptionLegacy(
         code = "E_BIOMETRY_LOCKOUT",
         message = "Biometric authentication is locked out. Use device passcode to unlock."
     )
@@ -75,7 +75,7 @@ sealed class SensitiveInfoException(
     class KeystoreUnavailable(
         reason: String,
         cause: Throwable? = null
-    ) : SensitiveInfoException(
+    ) : SensitiveInfoExceptionLegacy(
         code = "E_KEYSTORE_UNAVAILABLE",
         message = "Keystore unavailable: $reason",
         cause = cause
@@ -87,7 +87,7 @@ sealed class SensitiveInfoException(
     class EncryptionFailed(
         reason: String,
         cause: Throwable? = null
-    ) : SensitiveInfoException(
+    ) : SensitiveInfoExceptionLegacy(
         code = "E_ENCRYPTION_FAILED",
         message = "Encryption failed: $reason",
         cause = cause
@@ -99,7 +99,7 @@ sealed class SensitiveInfoException(
     class DecryptionFailed(
         reason: String,
         cause: Throwable? = null
-    ) : SensitiveInfoException(
+    ) : SensitiveInfoExceptionLegacy(
         code = "E_DECRYPTION_FAILED",
         message = "Decryption failed: $reason",
         cause = cause
@@ -111,7 +111,7 @@ sealed class SensitiveInfoException(
     class InvalidConfiguration(
         parameter: String,
         reason: String
-    ) : SensitiveInfoException(
+    ) : SensitiveInfoExceptionLegacy(
         code = "E_INVALID_CONFIGURATION",
         message = "Invalid configuration for '$parameter': $reason"
     )
@@ -122,7 +122,7 @@ sealed class SensitiveInfoException(
     class BiometricNotAvailable(
         reason: String,
         cause: Throwable? = null
-    ) : SensitiveInfoException(
+    ) : SensitiveInfoExceptionLegacy(
         code = "E_BIOMETRIC_NOT_AVAILABLE",
         message = "Biometric authentication is not available: $reason",
         cause = cause
@@ -134,7 +134,7 @@ sealed class SensitiveInfoException(
     class BiometricLockout(
         reason: String,
         cause: Throwable? = null
-    ) : SensitiveInfoException(
+    ) : SensitiveInfoExceptionLegacy(
         code = "E_BIOMETRIC_LOCKOUT",
         message = "Biometric authentication is locked out: $reason",
         cause = cause
@@ -146,7 +146,7 @@ sealed class SensitiveInfoException(
     class UserCancelled(
         reason: String,
         cause: Throwable? = null
-    ) : SensitiveInfoException(
+    ) : SensitiveInfoExceptionLegacy(
         code = "E_USER_CANCELLED",
         message = "User cancelled authentication: $reason",
         cause = cause
@@ -158,7 +158,7 @@ sealed class SensitiveInfoException(
     class BiometricFailed(
         reason: String,
         cause: Throwable? = null
-    ) : SensitiveInfoException(
+    ) : SensitiveInfoExceptionLegacy(
         code = "E_BIOMETRIC_FAILED",
         message = "Biometric authentication failed: $reason",
         cause = cause
@@ -170,7 +170,7 @@ sealed class SensitiveInfoException(
     class ActivityUnavailable(
         reason: String,
         cause: Throwable? = null
-    ) : SensitiveInfoException(
+    ) : SensitiveInfoExceptionLegacy(
         code = "E_ACTIVITY_UNAVAILABLE",
         message = "FragmentActivity is unavailable: $reason",
         cause = cause
@@ -178,10 +178,10 @@ sealed class SensitiveInfoException(
 }
 
 /**
- * Maps SensitiveInfoException error codes to JavaScript/TypeScript errors.
+ * Maps SensitiveInfoExceptionLegacy error codes to JavaScript/TypeScript errors.
  * Use when converting exceptions for native-to-JS communication.
  */
-object ErrorCode {
+object ErrorCodeLegacy {
     const val NOT_FOUND = "E_NOT_FOUND"
     const val KEY_INVALIDATED = "E_KEY_INVALIDATED"
     const val AUTH_CANCELED = "E_AUTH_CANCELED"

@@ -32,7 +32,7 @@ import java.io.Serializable
  * @property securityLevel Actual security level applied
  * @property accessControl Requested access control policy
  */
-data class PersistedEntry(
+data class PersistedEntryLegacy(
     val key: String,
     val service: String,
     val ciphertext: String,  // Base64-encoded
@@ -88,14 +88,14 @@ data class PersistedEntry(
 
     companion object {
         /**
-         * Parses JSON back to PersistedEntry.
+         * Parses JSON back to PersistedEntryLegacy.
          *
          * Uses manual JSON parsing (no external dependencies) for reliability.
          *
          * @param json JSON string
          * @return Parsed entry, or null if parsing fails
          */
-        fun fromJson(json: String): PersistedEntry? {
+        fun fromJson(json: String): PersistedEntryLegacy? {
             return try {
                 // Manual JSON parsing to avoid external dependencies
                 val cleanJson = json.trim()
@@ -117,7 +117,7 @@ data class PersistedEntry(
                 val invalidateMatch = "\"invalidateOnEnrollment\":(true|false)".toRegex().find(cleanJson)?.groupValues?.get(1)?.toBoolean()
                 val strongBoxMatch = "\"useStrongBox\":(true|false)".toRegex().find(cleanJson)?.groupValues?.get(1)?.toBoolean()
 
-                PersistedEntry(
+                PersistedEntryLegacy(
                     key = keyMatch,
                     service = serviceMatch,
                     ciphertext = ciphertextMatch,
@@ -143,7 +143,7 @@ data class PersistedEntry(
  *
  * Describes what security features are applied to stored data.
  */
-data class StorageMetadata(
+data class StorageMetadataLegacy(
     val securityLevel: String,           // What was actually achieved
     val accessControl: String,           // What was requested
     val backend: String,                 // "keystore", "preferences", etc

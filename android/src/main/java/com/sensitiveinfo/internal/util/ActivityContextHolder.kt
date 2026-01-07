@@ -39,7 +39,7 @@ import java.lang.ref.WeakReference
  * @see BiometricAuthenticator
  * @see ReactApplicationContext
  */
-object ActivityContextHolder {
+object ActivityContextHolderLegacy {
     private var activityReference: WeakReference<FragmentActivity?> = WeakReference(null)
 
     /**

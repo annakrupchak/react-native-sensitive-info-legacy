@@ -7,7 +7,7 @@ import android.content.Intent
 import android.os.Build
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
-import com.sensitiveinfo.internal.util.SensitiveInfoException
+import com.sensitiveinfo.internal.util.SensitiveInfoExceptionLegacyLegacy
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
@@ -17,23 +17,23 @@ import kotlin.coroutines.resumeWithException
  * Headless fragment that launches the legacy Confirm Device Credential prompt
  * on Android 9 (API 28) and below.
  */
-internal class DeviceCredentialPromptFragment : Fragment() {
+internal class DeviceCredentialPromptFragmentLegacy : Fragment() {
     private var continuation: CancellableContinuation<Boolean>? = null
 
     @Suppress("DEPRECATION")
-    fun launch(prompt: AuthenticationPrompt, cont: CancellableContinuation<Boolean>) {
+    fun launch(prompt: AuthenticationPromptLegacy, cont: CancellableContinuation<Boolean>) {
         continuation = cont
 
         val keyguard = requireContext().getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
         if (keyguard == null || !keyguard.isDeviceSecure) {
-            continuation?.resumeWithException(SensitiveInfoException.AuthenticationFailed("Device credential not set"))
+            continuation?.resumeWithException(SensitiveInfoExceptionLegacy.AuthenticationFailed("Device credential not set"))
             continuation = null
             return
         }
 
         val intent = keyguard.createConfirmDeviceCredentialIntent(prompt.title, prompt.description)
         if (intent == null) {
-            continuation?.resumeWithException(SensitiveInfoException.AuthenticationFailed("Device credential prompt unavailable"))
+            continuation?.resumeWithException(SensitiveInfoExceptionLegacy.AuthenticationFailed("Device credential prompt unavailable"))
             continuation = null
             return
         }
@@ -41,7 +41,7 @@ internal class DeviceCredentialPromptFragment : Fragment() {
         try {
             startActivityForResult(intent, REQUEST_CODE)
         } catch (throwable: Throwable) {
-            continuation?.resumeWithException(SensitiveInfoException.AuthenticationFailed(throwable.message ?: "Unable to launch device credential prompt"))
+            continuation?.resumeWithException(SensitiveInfoExceptionLegacy.AuthenticationFailed(throwable.message ?: "Unable to launch device credential prompt"))
             continuation = null
         }
     }
@@ -57,7 +57,7 @@ internal class DeviceCredentialPromptFragment : Fragment() {
         if (resultCode == Activity.RESULT_OK) {
             cont.resume(true)
         } else {
-            cont.resumeWithException(SensitiveInfoException.AuthenticationCanceled())
+            cont.resumeWithException(SensitiveInfoExceptionLegacy.AuthenticationCanceled())
         }
     }
 
@@ -65,16 +65,16 @@ internal class DeviceCredentialPromptFragment : Fragment() {
         private const val REQUEST_CODE = 0xDCE
         private const val TAG = "DeviceCredentialPrompt"
 
-        suspend fun authenticate(activity: FragmentActivity, prompt: AuthenticationPrompt): Boolean {
+        suspend fun authenticate(activity: FragmentActivity, prompt: AuthenticationPromptLegacy): Boolean {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 return true
             }
 
             return suspendCancellableCoroutine { continuation ->
                 val manager = activity.supportFragmentManager
-                var fragment = manager.findFragmentByTag(TAG) as? DeviceCredentialPromptFragment
+                var fragment = manager.findFragmentByTag(TAG) as? DeviceCredentialPromptFragmentLegacy
                 if (fragment == null) {
-                    fragment = DeviceCredentialPromptFragment()
+                    fragment = DeviceCredentialPromptFragmentLegacy()
                     manager.beginTransaction().add(fragment, TAG).commitNowAllowingStateLoss()
                 }
 

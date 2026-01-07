@@ -1,7 +1,7 @@
 package com.sensitiveinfo.internal.crypto
 
-import com.sensitiveinfo.internal.util.AccessControl
-import com.sensitiveinfo.internal.util.SecurityLevel
+import com.sensitiveinfo.internal.util.AccessControlLegacy
+import com.sensitiveinfo.internal.util.SecurityLevelLegacy
 
 /**
  * Encapsulates all security configuration for a single key.
@@ -15,17 +15,17 @@ import com.sensitiveinfo.internal.util.SecurityLevel
  * - Whether to invalidate on biometric enrollment change
  *
  * **Determinism:**
- * When decrypting an entry, AccessResolution is reconstructed from persisted
+ * When decrypting an entry, AccessResolutionLegacy is reconstructed from persisted
  * metadata. Using the SAME resolution ensures decryption works identically
  * to encryption.
  *
  * **API Abstraction:**
  * The resolution describes WHAT we want (e.g., "biometric + StrongBox").
- * KeyAuthenticationStrategy describes HOW to achieve it for each API level.
+ * KeyAuthenticationStrategyLegacy describes HOW to achieve it for each API level.
  */
-internal data class AccessResolution(
-    val accessControl: AccessControl,
-    val securityLevel: SecurityLevel,
+internal data class AccessResolutionLegacy(
+    val accessControl: AccessControlLegacy,
+    val securityLevel: SecurityLevelLegacy,
     val requiresAuthentication: Boolean,
     val allowedAuthenticators: Int,
     val useStrongBox: Boolean,

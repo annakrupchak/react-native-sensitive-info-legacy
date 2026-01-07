@@ -7,9 +7,9 @@ import android.security.keystore.KeyProperties
 import android.security.keystore.StrongBoxUnavailableException
 import android.security.keystore.UserNotAuthenticatedException
 import androidx.biometric.BiometricManager.Authenticators
-import com.sensitiveinfo.internal.auth.BiometricAuthenticator
-import com.sensitiveinfo.internal.auth.AuthenticationPrompt
-import com.sensitiveinfo.internal.util.SensitiveInfoException
+import com.sensitiveinfo.internal.auth.BiometricAuthenticatorLegacy
+import com.sensitiveinfo.internal.auth.AuthenticationPromptLegacyLegacy
+import com.sensitiveinfo.internal.util.SensitiveInfoExceptionLegacyLegacy
 import java.security.KeyStore
 import java.security.UnrecoverableKeyException
 import javax.crypto.Cipher
@@ -38,8 +38,8 @@ private const val TAG = "CryptoManager"
  * - Both paths use GCMParameterSpec with stored IV
  * - BiometricAuthenticator handles only prompt UI, not key management
  */
-internal class CryptoManager(
-    private val authenticator: BiometricAuthenticator?
+internal class CryptoManagerLegacy(
+    private val authenticator: BiometricAuthenticatorLegacy?
 ) {
     private val keyStore: KeyStore = KeyStore.getInstance(ANDROID_KEY_STORE).apply { load(null) }
 
@@ -59,23 +59,23 @@ internal class CryptoManager(
      * - Android 10+ benefits from hardware-backed key authentication via `CryptoObject`
      * - Android 7-9 perform a manual biometric/credential prompt before using the key
      * - Both paths guarantee that the caller experiences an authentication UI whenever
-     *   `AccessResolution.requiresAuthentication == true`
+     *   `AccessResolutionLegacy.requiresAuthentication == true`
      *
      * @param alias Unique key identifier
      * @param plaintext Data to encrypt (UTF-8 string converted to bytes)
      * @param resolution Access control configuration (biometric, StrongBox, etc.)
      * @param prompt Optional biometric prompt configuration
-     * @return EncryptionResult with ciphertext and IV
+     * @return EncryptionResultLegacy with ciphertext and IV
      *
-     * @throws SensitiveInfoException.EncryptionFailed if encryption fails
-     * @throws SensitiveInfoException.KeyInvalidated if biometric enrollment changed
+     * @throws SensitiveInfoExceptionLegacy.EncryptionFailed if encryption fails
+     * @throws SensitiveInfoExceptionLegacy.KeyInvalidated if biometric enrollment changed
      */
     suspend fun encrypt(
         alias: String,
         plaintext: ByteArray,
-        resolution: AccessResolution,
-        prompt: AuthenticationPrompt?
-    ): EncryptionResult {
+        resolution: AccessResolutionLegacy,
+        prompt: AuthenticationPromptLegacy?
+    ): EncryptionResultLegacy {
         return try {
             // Step 1: Get or create key with proper authentication configuration
             val key = getOrCreateKey(alias, resolution)
@@ -84,7 +84,7 @@ internal class CryptoManager(
             val cipher = Cipher.getInstance(TRANSFORMATION)
             val requiresAuth = resolution.requiresAuthentication
             val supportsKeystoreAuth = requiresAuth && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
-            val resolvedPrompt = prompt ?: AuthenticationPrompt(title = "Authenticate")
+            val resolvedPrompt = prompt ?: AuthenticationPromptLegacy(title = "Authenticate")
 
             val workingCipher = when {
                 !requiresAuth -> {
@@ -103,7 +103,7 @@ internal class CryptoManager(
                 }
                 else -> {
                     // Android 7-9: Authenticate BEFORE cipher init (app-gated auth)
-                    val auth = authenticator ?: throw SensitiveInfoException.EncryptionFailed(
+                    val auth = authenticator ?: throw SensitiveInfoExceptionLegacy.EncryptionFailed(
                         "Biometric authenticator unavailable",
                         IllegalStateException("No authenticator configured")
                     )
@@ -120,23 +120,23 @@ internal class CryptoManager(
             }
 
             val iv = workingCipher.iv
-                ?: throw SensitiveInfoException.EncryptionFailed(
+                ?: throw SensitiveInfoExceptionLegacy.EncryptionFailed(
                     "Cipher did not generate IV",
                     Exception("cipher.iv returned null")
                 )
             val ciphertext = workingCipher.doFinal(plaintext)
 
-            EncryptionResult(ciphertext = ciphertext, iv = iv)
-        } catch (e: SensitiveInfoException) {
+            EncryptionResultLegacy(ciphertext = ciphertext, iv = iv)
+        } catch (e: SensitiveInfoExceptionLegacy) {
             throw e
         } catch (e: KeyPermanentlyInvalidatedException) {
             // Key was invalidated (e.g., biometric enrollment changed)
             deleteKey(alias)
-            throw SensitiveInfoException.KeyInvalidated(alias)
+            throw SensitiveInfoExceptionLegacy.KeyInvalidated(alias)
         } catch (e: UserNotAuthenticatedException) {
             // Android 13+: User must authenticate before key can be used
             // This often happens if cipher was initialized but auth timed out
-            throw SensitiveInfoException.EncryptionFailed(
+            throw SensitiveInfoExceptionLegacy.EncryptionFailed(
                 "Authentication required but not completed: Device credential or biometric needed",
                 e
             )
@@ -157,7 +157,7 @@ internal class CryptoManager(
                     encrypt(alias, plaintext, resolution, prompt)
                 } catch (retryError: Exception) {
     
-                    throw SensitiveInfoException.EncryptionFailed(
+                    throw SensitiveInfoExceptionLegacy.EncryptionFailed(
                         "Encryption failed after key recreation: ${retryError.message}",
                         retryError
                     )
@@ -168,7 +168,7 @@ internal class CryptoManager(
             val exceptionType = e::class.simpleName ?: "Unknown"
             val causeChain = buildCauseChain(e)
             
-            throw SensitiveInfoException.EncryptionFailed(
+            throw SensitiveInfoExceptionLegacy.EncryptionFailed(
                 "Encryption failed: $exceptionType - ${e.message ?: "Unknown error"}\n$causeChain",
                 e
             )
@@ -179,10 +179,10 @@ internal class CryptoManager(
      * Ensures a key exists for the provided alias and access resolution without performing any
      * cryptographic operations. Useful for pre-provisioning keys ahead of time.
      */
-    @Throws(SensitiveInfoException::class)
+    @Throws(SensitiveInfoExceptionLegacy::class)
     fun ensureKey(
         alias: String,
-        resolution: AccessResolution
+        resolution: AccessResolutionLegacy
     ) {
         getOrCreateKey(alias, resolution)
     }
@@ -210,21 +210,21 @@ internal class CryptoManager(
      * @param prompt Optional biometric prompt configuration
      * @return Decrypted plaintext as bytes
      *
-     * @throws SensitiveInfoException.DecryptionFailed if decryption fails
-     * @throws SensitiveInfoException.KeyInvalidated if key was invalidated
-     * @throws SensitiveInfoException.KeystoreUnavailable if key not found
+     * @throws SensitiveInfoExceptionLegacy.DecryptionFailed if decryption fails
+     * @throws SensitiveInfoExceptionLegacy.KeyInvalidated if key was invalidated
+     * @throws SensitiveInfoExceptionLegacy.KeystoreUnavailable if key not found
      */
     suspend fun decrypt(
         alias: String,
         ciphertext: ByteArray,
         iv: ByteArray,
-        resolution: AccessResolution,
-        prompt: AuthenticationPrompt?
+        resolution: AccessResolutionLegacy,
+        prompt: AuthenticationPromptLegacy?
     ): ByteArray {
         return try {
             // Step 1: Validate IV size
             if (iv.size != 12) {
-                throw SensitiveInfoException.DecryptionFailed(
+                throw SensitiveInfoExceptionLegacy.DecryptionFailed(
                     "Invalid IV size: expected 12 bytes, got ${iv.size}"
                 )
             }
@@ -233,7 +233,7 @@ internal class CryptoManager(
             val key = try {
                 getKey(alias)
             } catch (e: Exception) {
-                throw SensitiveInfoException.KeystoreUnavailable(
+                throw SensitiveInfoExceptionLegacy.KeystoreUnavailable(
                     "Decryption key not found: $alias",
                     e
                 )
@@ -244,7 +244,7 @@ internal class CryptoManager(
             val spec = GCMParameterSpec(GCM_TAG_LENGTH_BITS, iv)
             val requiresAuth = resolution.requiresAuthentication
             val supportsKeystoreAuth = requiresAuth && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
-            val resolvedPrompt = prompt ?: AuthenticationPrompt(title = "Authenticate")
+            val resolvedPrompt = prompt ?: AuthenticationPromptLegacy(title = "Authenticate")
 
             val workingCipher = when {
                 !requiresAuth -> {
@@ -264,7 +264,7 @@ internal class CryptoManager(
                 }
                 else -> {
                     // Android 7-9: Authenticate BEFORE cipher init (app-gated auth)
-                    val auth = authenticator ?: throw SensitiveInfoException.DecryptionFailed(
+                    val auth = authenticator ?: throw SensitiveInfoExceptionLegacy.DecryptionFailed(
                         "Biometric authenticator unavailable",
                         IllegalStateException("No authenticator configured")
                     )
@@ -282,20 +282,20 @@ internal class CryptoManager(
 
             // Step 5: Decrypt and verify auth tag (fails if tag doesn't match)
             workingCipher.doFinal(ciphertext)
-        } catch (e: SensitiveInfoException) {
+        } catch (e: SensitiveInfoExceptionLegacy) {
             throw e
         } catch (e: KeyPermanentlyInvalidatedException) {
             // Key was invalidated (e.g., biometric enrollment changed)
             deleteKey(alias)
-            throw SensitiveInfoException.KeyInvalidated(alias)
+            throw SensitiveInfoExceptionLegacy.KeyInvalidated(alias)
         } catch (e: UserNotAuthenticatedException) {
             // Android 13+: User must authenticate before key can be used
-            throw SensitiveInfoException.DecryptionFailed(
+            throw SensitiveInfoExceptionLegacy.DecryptionFailed(
                 "Authentication required but not completed: Device credential or biometric needed",
                 e
             )
         } catch (e: UnrecoverableKeyException) {
-            throw SensitiveInfoException.DecryptionFailed(
+            throw SensitiveInfoExceptionLegacy.DecryptionFailed(
                 "Key is unrecoverable (wrong password or key corrupted)",
                 e
             )
@@ -311,7 +311,7 @@ internal class CryptoManager(
                 deleteKey(alias)
                 
                 // Cannot retry decrypt - we don't have the plaintext anymore
-                throw SensitiveInfoException.DecryptionFailed(
+                throw SensitiveInfoExceptionLegacy.DecryptionFailed(
                     "Key was incompatible with Android 13+ authentication model and has been deleted. " +
                     "Please re-encrypt data with new key format.",
                     e
@@ -323,17 +323,17 @@ internal class CryptoManager(
             
             when {
                 e.message?.contains("Tag verification failed") == true ->
-                    throw SensitiveInfoException.DecryptionFailed(
+                    throw SensitiveInfoExceptionLegacy.DecryptionFailed(
                         "GCM tag verification failed (tampering or wrong IV)",
                         e
                     )
                 e.message?.contains("not found") == true ->
-                    throw SensitiveInfoException.KeystoreUnavailable(
+                    throw SensitiveInfoExceptionLegacy.KeystoreUnavailable(
                         "Key $alias not found in keystore",
                         e
                     )
                 else ->
-                    throw SensitiveInfoException.DecryptionFailed(
+                    throw SensitiveInfoExceptionLegacy.DecryptionFailed(
                         "Decryption failed: $exceptionType - ${e.message ?: "Unknown error"}\n$causeChain",
                         e
                     )
@@ -342,7 +342,7 @@ internal class CryptoManager(
     }
 
     /**
-     * Reconstructs AccessResolution from persisted metadata.
+     * Reconstructs AccessResolutionLegacy from persisted metadata.
      *
      * **Purpose:**
      * When decrypting a stored entry, we need to know exactly how it was encrypted
@@ -355,17 +355,17 @@ internal class CryptoManager(
      * @param requiresAuth Whether authentication is required
      * @param invalidateOnEnrollment Whether to invalidate on biometric enrollment change
      * @param useStrongBox Whether StrongBox was used
-     * @return AccessResolution that matches how the key was created
+     * @return AccessResolutionLegacy that matches how the key was created
      */
     fun buildResolutionForPersisted(
-        accessControl: com.sensitiveinfo.internal.util.AccessControl,
-        securityLevel: com.sensitiveinfo.internal.util.SecurityLevel,
+        accessControl: com.sensitiveinfo.internal.util.AccessControlLegacy,
+        securityLevel: com.sensitiveinfo.internal.util.SecurityLevelLegacy,
         authenticators: Int,
         requiresAuth: Boolean,
         invalidateOnEnrollment: Boolean,
         useStrongBox: Boolean
-    ): AccessResolution {
-        return AccessResolution(
+    ): AccessResolutionLegacy {
+        return AccessResolutionLegacy(
             accessControl = accessControl,
             securityLevel = securityLevel,
             requiresAuthentication = requiresAuth,
@@ -414,11 +414,11 @@ internal class CryptoManager(
     private suspend fun authenticateAndEncrypt(
         cipher: Cipher,
         key: SecretKey,
-        prompt: AuthenticationPrompt,
+        prompt: AuthenticationPromptLegacy,
         mode: Int,
-        resolution: AccessResolution
+        resolution: AccessResolutionLegacy
     ): Cipher {
-        val auth = authenticator ?: throw SensitiveInfoException.EncryptionFailed(
+        val auth = authenticator ?: throw SensitiveInfoExceptionLegacy.EncryptionFailed(
             "Biometric authenticator unavailable",
             IllegalStateException("No authenticator configured")
         )
@@ -465,11 +465,11 @@ internal class CryptoManager(
         cipher: Cipher,
         key: SecretKey,
         spec: GCMParameterSpec,
-        prompt: AuthenticationPrompt,
+        prompt: AuthenticationPromptLegacy,
         mode: Int,
-        resolution: AccessResolution
+        resolution: AccessResolutionLegacy
     ): Cipher {
-        val auth = authenticator ?: throw SensitiveInfoException.DecryptionFailed(
+        val auth = authenticator ?: throw SensitiveInfoExceptionLegacy.DecryptionFailed(
             "Biometric authenticator unavailable",
             IllegalStateException("No authenticator configured")
         )
@@ -511,10 +511,10 @@ internal class CryptoManager(
      * 3. Return (cipher init happens after this returns)
      */
     private suspend fun authenticateAppGated(
-        prompt: AuthenticationPrompt,
+        prompt: AuthenticationPromptLegacy,
         allowDeviceCredential: Boolean
     ) {
-        val auth = authenticator ?: throw SensitiveInfoException.EncryptionFailed(
+        val auth = authenticator ?: throw SensitiveInfoExceptionLegacy.EncryptionFailed(
             "Biometric authenticator unavailable",
             IllegalStateException("No authenticator configured")
         )
@@ -534,7 +534,7 @@ internal class CryptoManager(
      */
     private fun getOrCreateKey(
         alias: String,
-        resolution: AccessResolution
+        resolution: AccessResolutionLegacy
     ): SecretKey {
         synchronized(keyStore) {
             // Check if key already exists
@@ -593,11 +593,11 @@ internal class CryptoManager(
      * @param alias Unique key identifier (will be stored with this name)
      * @param resolution Specifies authentication, StrongBox, etc.
      * @return Newly generated SecretKey
-     * @throws SensitiveInfoException if generation fails
+     * @throws SensitiveInfoExceptionLegacy if generation fails
      */
     private fun generateKey(
         alias: String,
-        resolution: AccessResolution
+        resolution: AccessResolutionLegacy
     ): SecretKey {
         val keyGenerator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEY_STORE)
         val purposes = KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
@@ -610,8 +610,8 @@ internal class CryptoManager(
 
         // Apply API-level-appropriate authentication configuration
         try {
-            KeyAuthenticationStrategy.applyToKeyGeneration(builder, resolution)
-        } catch (e: SensitiveInfoException) {
+            KeyAuthenticationStrategyLegacy.applyToKeyGeneration(builder, resolution)
+        } catch (e: SensitiveInfoExceptionLegacy) {
             throw e
         }
 
@@ -641,12 +641,12 @@ internal class CryptoManager(
                 // Fallback: retry without StrongBox support
                 return generateKey(alias, resolution.copy(useStrongBox = false))
             }
-            throw SensitiveInfoException.EncryptionFailed(
+            throw SensitiveInfoExceptionLegacy.EncryptionFailed(
                 "StrongBox unavailable for this key",
                 e
             )
         } catch (e: Exception) {
-            throw SensitiveInfoException.EncryptionFailed(
+            throw SensitiveInfoExceptionLegacy.EncryptionFailed(
                 "Key generation failed: ${e.message}",
                 e
             )

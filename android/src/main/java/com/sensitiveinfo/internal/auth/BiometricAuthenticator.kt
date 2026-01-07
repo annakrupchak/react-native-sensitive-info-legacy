@@ -6,8 +6,8 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators
 import androidx.biometric.BiometricPrompt
 import androidx.fragment.app.FragmentActivity
-import com.sensitiveinfo.internal.util.SensitiveInfoException
-import com.sensitiveinfo.internal.util.ActivityContextHolder
+import com.sensitiveinfo.internal.util.SensitiveInfoExceptionLegacyLegacy
+import com.sensitiveinfo.internal.util.ActivityContextHolderLegacy
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
 import javax.crypto.Cipher
@@ -31,7 +31,7 @@ import kotlin.coroutines.resumeWithException
  * - ✅ Device credential fallback (PIN, Pattern, Password)
  * - ✅ Custom prompt messages (title, subtitle, description)
  * - ✅ Android 9 special handling (manual prompt initialization)
- * - ✅ Automatic error mapping to SensitiveInfoException
+ * - ✅ Automatic error mapping to SensitiveInfoExceptionLegacy
  * - ✅ Coroutine-safe with proper continuation handling
  * - ✅ Thread-safe executor for callback handling
  *
@@ -79,11 +79,11 @@ import kotlin.coroutines.resumeWithException
  *         )
  *         // Cipher is now authenticated and ready to use
  *         plaintext = cipher.doFinal(ciphertext)
- *     } catch (e: SensitiveInfoException.BiometryLockout) {
+ *     } catch (e: SensitiveInfoExceptionLegacy.BiometryLockout) {
  *         // Handle lockout
- *     } catch (e: SensitiveInfoException.AuthenticationCanceled) {
+ *     } catch (e: SensitiveInfoExceptionLegacy.AuthenticationCanceled) {
  *         // User canceled
- *     } catch (e: SensitiveInfoException) {
+ *     } catch (e: SensitiveInfoExceptionLegacy) {
  *         // Other error
  *     }
  * }
@@ -96,7 +96,7 @@ import kotlin.coroutines.resumeWithException
  * @see DeviceCredentialPromptFragment for Android 9 fallback
  * @see AuthenticationPrompt for prompt configuration
  */
-internal class BiometricAuthenticator(
+internal class BiometricAuthenticatorLegacy(
     private val context: Context,
     private val activity: FragmentActivity
 ) {
@@ -220,9 +220,9 @@ internal class BiometricAuthenticator(
      * @return The authenticated cipher (if provided) or the same cipher passed in
      *         Ready to use for encryption/decryption operations
      *
-     * @throws SensitiveInfoException.AuthenticationCanceled User canceled the prompt
-     * @throws SensitiveInfoException.AuthenticationFailed Biometric didn't match or other auth error
-     * @throws SensitiveInfoException.BiometryLockout Biometric locked due to too many failed attempts
+     * @throws SensitiveInfoExceptionLegacy.AuthenticationCanceled User canceled the prompt
+     * @throws SensitiveInfoExceptionLegacy.AuthenticationFailed Biometric didn't match or other auth error
+     * @throws SensitiveInfoExceptionLegacy.BiometryLockout Biometric locked due to too many failed attempts
      *
      * @example
      * ```kotlin
@@ -241,9 +241,9 @@ internal class BiometricAuthenticator(
      *     )
      *     // Success: cipher is authenticated
      *     val plaintext = authenticatedCipher.doFinal(ciphertext)
-     * } catch (e: SensitiveInfoException.BiometryLockout) {
+     * } catch (e: SensitiveInfoExceptionLegacy.BiometryLockout) {
      *     showErrorDialog("Biometric locked. Use PIN to unlock.")
-     * } catch (e: SensitiveInfoException.AuthenticationCanceled) {
+     * } catch (e: SensitiveInfoExceptionLegacy.AuthenticationCanceled) {
      *     // User canceled, operation aborted normally
      * }
      * ```
@@ -251,19 +251,19 @@ internal class BiometricAuthenticator(
      * @see DeviceCredentialPromptFragment for Android 9 credential fallback
      * @see BiometricPrompt for native BiometricPrompt implementation
      */
-    @Throws(SensitiveInfoException::class)
+    @Throws(SensitiveInfoExceptionLegacy::class)
     suspend fun authenticate(
-        prompt: AuthenticationPrompt,
+        prompt: AuthenticationPromptLegacy,
         cipher: Cipher? = null,
         allowDeviceCredential: Boolean = true
     ): Cipher? {
         // Get the current activity (from constructor or from ActivityContextHolder)
-        val currentActivity = activity ?: ActivityContextHolder.getActivity()
+        val currentActivity = activity ?: ActivityContextHolderLegacy.getActivity()
         
         if (currentActivity == null) {
-            throw SensitiveInfoException.ActivityUnavailable(
+            throw SensitiveInfoExceptionLegacyLegacy.ActivityUnavailable(
                 "FragmentActivity not available. " +
-                "Make sure to call ActivityContextHolder.setActivity() from MainActivity.onCreate(). " +
+                "Make sure to call ActivityContextHolderLegacy.setActivity() from MainActivity.onCreate(). " +
                 "Error: Authentication required an active fragmentActivity"
             )
         }
@@ -275,18 +275,18 @@ internal class BiometricAuthenticator(
         // Special handling for API 28 (Android 9): Biometric may not be available
         if (allowLegacyDeviceCredential && !canUseBiometric()) {
             // Biometric not available, try device credential manually
-            val success = DeviceCredentialPromptFragment.authenticate(currentActivity, prompt)
+            val success = DeviceCredentialPromptFragmentLegacy.authenticate(currentActivity, prompt)
             if (success) return cipher
-            throw SensitiveInfoException.AuthenticationCanceled()
+            throw SensitiveInfoExceptionLegacyLegacy.AuthenticationCanceled()
         }
 
         // Try BiometricPrompt (primary method for API 30+)
         return try {
             authenticateWithBiometricPrompt(currentActivity, prompt, cipher, supportsInlineDeviceCredential)
-        } catch (error: SensitiveInfoException) {
+        } catch (error: SensitiveInfoExceptionLegacyLegacy) {
             // BiometricPrompt failed, try legacy device credential fallback
-            if (allowLegacyDeviceCredential && error !is SensitiveInfoException.AuthenticationCanceled) {
-                val success = DeviceCredentialPromptFragment.authenticate(currentActivity, prompt)
+            if (allowLegacyDeviceCredential && error !is SensitiveInfoExceptionLegacyLegacy.AuthenticationCanceled) {
+                val success = DeviceCredentialPromptFragmentLegacy.authenticate(currentActivity, prompt)
                 if (success) return cipher
             }
             throw error
@@ -319,11 +319,11 @@ internal class BiometricAuthenticator(
      * @param supportsInlineDeviceCredential Whether to allow device credential in BiometricPrompt
      *
      * @return Authenticated cipher or null
-     * @throws SensitiveInfoException on authentication failure
+     * @throws SensitiveInfoExceptionLegacy on authentication failure
      */
     private suspend fun authenticateWithBiometricPrompt(
         fragmentActivity: FragmentActivity,
-        prompt: AuthenticationPrompt,
+        prompt: AuthenticationPromptLegacy,
         cipher: Cipher?,
         supportsInlineDeviceCredential: Boolean
     ): Cipher? {
@@ -365,7 +365,7 @@ internal class BiometricAuthenticator(
                 /**
                  * System error or user canceled biometric prompt.
                  *
-                 * Maps specific error codes to SensitiveInfoException types.
+                 * Maps specific error codes to SensitiveInfoExceptionLegacy types.
                  */
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
                     super.onAuthenticationError(errorCode, errString)
@@ -374,23 +374,23 @@ internal class BiometricAuthenticator(
                         BiometricPrompt.ERROR_CANCELED,
                         BiometricPrompt.ERROR_USER_CANCELED,
                         BiometricPrompt.ERROR_NEGATIVE_BUTTON ->
-                            SensitiveInfoException.AuthenticationCanceled()
+                            SensitiveInfoExceptionLegacy.AuthenticationCanceled()
 
                         // Biometric locked after too many failed attempts
                         BiometricPrompt.ERROR_LOCKOUT,
                         BiometricPrompt.ERROR_LOCKOUT_PERMANENT ->
-                            SensitiveInfoException.BiometryLockout()
+                            SensitiveInfoExceptionLegacy.BiometryLockout()
 
                         // Device doesn't have biometric or credential
                         BiometricPrompt.ERROR_NO_DEVICE_CREDENTIAL,
                         BiometricPrompt.ERROR_HW_NOT_PRESENT,
                         BiometricPrompt.ERROR_HW_UNAVAILABLE,
                         BiometricPrompt.ERROR_NO_BIOMETRICS ->
-                            SensitiveInfoException.AuthenticationFailed(errString.toString())
+                            SensitiveInfoExceptionLegacy.AuthenticationFailed(errString.toString())
 
                         // Generic authentication error
                         else ->
-                            SensitiveInfoException.AuthenticationFailed("Error $errorCode: $errString")
+                            SensitiveInfoExceptionLegacy.AuthenticationFailed("Error $errorCode: $errString")
                     }
                     continuation.resumeWithException(exception)
                 }
@@ -402,7 +402,7 @@ internal class BiometricAuthenticator(
                 override fun onAuthenticationFailed() {
                     super.onAuthenticationFailed()
                     continuation.resumeWithException(
-                        SensitiveInfoException.AuthenticationFailed("Biometric not recognized")
+                        SensitiveInfoExceptionLegacy.AuthenticationFailed("Biometric not recognized")
                     )
                 }
             }
@@ -445,7 +445,7 @@ internal class BiometricAuthenticator(
  * )
  * ```
  */
-data class AuthenticationPrompt(
+data class AuthenticationPromptLegacy(
     val title: String,
     val subtitle: String? = null,
     val description: String? = null,

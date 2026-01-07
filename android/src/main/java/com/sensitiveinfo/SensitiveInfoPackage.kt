@@ -29,7 +29,7 @@ import java.util.ArrayList
  *
  * @see SensitiveInfoModule for API methods
  */
-open class SensitiveInfoPackage : ReactPackage {
+open class SensitiveInfoPackageLegacy : ReactPackage {
 
     /**
      * Creates native modules for JavaScript access.
@@ -42,7 +42,7 @@ open class SensitiveInfoPackage : ReactPackage {
      */
     override fun createNativeModules(reactContext: ReactApplicationContext): List<NativeModule> {
         return listOf(
-            SensitiveInfoModule(reactContext)
+            SensitiveInfoModuleLegacy(reactContext)
         )
     }
 

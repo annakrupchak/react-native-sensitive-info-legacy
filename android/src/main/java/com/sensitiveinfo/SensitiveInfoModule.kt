@@ -6,10 +6,10 @@ import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.bridge.Arguments
-import com.sensitiveinfo.internal.HybridSensitiveInfo
-import com.sensitiveinfo.internal.auth.AuthenticationPrompt
-import com.sensitiveinfo.internal.util.SensitiveInfoException
-import com.sensitiveinfo.internal.util.ActivityContextHolder
+import com.sensitiveinfo.internal.HybridSensitiveInfoLegacyLegacy
+import com.sensitiveinfo.internal.auth.AuthenticationPromptLegacyLegacy
+import com.sensitiveinfo.internal.util.SensitiveInfoExceptionLegacyLegacy
+import com.sensitiveinfo.internal.util.ActivityContextHolderLegacyLegacy
 import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
  * **Architecture**:
  * - Implements the React Native TurboModule interface
  * - Acts as a bridge between JavaScript and native Android code
- * - Delegates all storage logic to HybridSensitiveInfo
+ * - Delegates all storage logic to HybridSensitiveInfoLegacy
  * - Uses coroutines for async operations with proper thread handling
  *
  * **Key Features**:
@@ -98,17 +98,17 @@ import kotlinx.coroutines.launch
  * ```
  *
  * @property reactContext The React application context
- * @see HybridSensitiveInfo for storage implementation details
+ * @see HybridSensitiveInfoLegacy for storage implementation details
  * @see BiometricAuthenticator for authentication implementation
  * @see CryptoManager for encryption/decryption
  */
-class SensitiveInfoModule(reactContext: ReactApplicationContext) :
+class SensitiveInfoModuleLegacy(reactContext: ReactApplicationContext) :
     ReactContextBaseJavaModule(reactContext) {
 
     private val coroutineScope = CoroutineScope(Dispatchers.Main)
 
     /**
-     * Lazy initialization of HybridSensitiveInfo with runtime activity resolution.
+     * Lazy initialization of HybridSensitiveInfoLegacy with runtime activity resolution.
      *
      * **Why lazy?**
      * - reactContext.currentActivity might be null at module initialization
@@ -117,14 +117,14 @@ class SensitiveInfoModule(reactContext: ReactApplicationContext) :
      *
      * **Activity Resolution**:
      * 1. First try: reactContext.currentActivity
-     * 2. Fallback: ActivityContextHolder.getActivity()
+     * 2. Fallback: ActivityContextHolderLegacy.getActivity()
      * 3. If both null: BiometricAuthenticator will handle gracefully
      */
-    private val sensitiveInfo: HybridSensitiveInfo by lazy {
+    private val sensitiveInfo: HybridSensitiveInfoLegacy by lazy {
         val activity = reactContext.currentActivity as? FragmentActivity
-            ?: ActivityContextHolder.getActivity()
+            ?: ActivityContextHolderLegacy.getActivity()
         
-        HybridSensitiveInfo(
+        HybridSensitiveInfoLegacy(
             context = reactContext,
             activity = activity
         )
@@ -137,7 +137,7 @@ class SensitiveInfoModule(reactContext: ReactApplicationContext) :
      *
      * **Security Workflow**:
      * 1. Parse and validate options (service, accessControl, authenticationPrompt)
-     * 2. Delegate to HybridSensitiveInfo.setItem() (suspend function)
+     * 2. Delegate to HybridSensitiveInfoLegacy.setItem() (suspend function)
      * 3. If biometric configured: BiometricAuthenticator shows system prompt
      * 4. User authenticates via Face ID, Fingerprint, or Device Credential
      * 5. On success: Value is encrypted with AES-256-GCM and stored
@@ -243,7 +243,7 @@ class SensitiveInfoModule(reactContext: ReactApplicationContext) :
      * @param options Optional configuration object (service, accessControl, authenticationPrompt)
      * @param promise React Native promise for async result callback
      *
-     * @see HybridSensitiveInfo.setItem for implementation
+     * @see HybridSensitiveInfoLegacy.setItem for implementation
      * @see BiometricAuthenticator for authentication flow
      * @see CryptoManager for encryption details
      */
@@ -261,7 +261,7 @@ class SensitiveInfoModule(reactContext: ReactApplicationContext) :
                 val accessControl = options?.getString("accessControl")
                 val authPromptMap = options?.getMap("authenticationPrompt")
                 val authenticationPrompt = authPromptMap?.let {
-                    AuthenticationPrompt(
+                    AuthenticationPromptLegacy(
                         title = it.getString("title") ?: "Authenticate",
                         subtitle = it.getString("subtitle"),
                         description = it.getString("description"),
@@ -287,7 +287,7 @@ class SensitiveInfoModule(reactContext: ReactApplicationContext) :
                 }
 
                 promise.resolve(resultMap)
-            } catch (e: SensitiveInfoException) {
+            } catch (e: SensitiveInfoExceptionLegacy) {
                 // Map exception to error code for JavaScript
                 promise.reject(e.code, e.message)
             } catch (e: Exception) {
@@ -383,7 +383,7 @@ class SensitiveInfoModule(reactContext: ReactApplicationContext) :
      * @param options Optional configuration object (service)
      * @param promise React Native promise for async result callback
      *
-     * @see HybridSensitiveInfo.getItem for implementation
+     * @see HybridSensitiveInfoLegacy.getItem for implementation
      * @see CryptoManager for decryption details
      */
     @ReactMethod
@@ -422,7 +422,7 @@ class SensitiveInfoModule(reactContext: ReactApplicationContext) :
                         "Secret '$key' not found in service '$service'"
                     )
                 }
-            } catch (e: SensitiveInfoException) {
+            } catch (e: SensitiveInfoExceptionLegacy) {
                 // Map known exception to error code
                 promise.reject(e.code, e.message)
             } catch (e: Exception) {
@@ -480,7 +480,7 @@ class SensitiveInfoModule(reactContext: ReactApplicationContext) :
      * @param options Optional configuration object (service)
      * @param promise React Native promise for async result callback
      *
-     * @see HybridSensitiveInfo.deleteItem for implementation
+     * @see HybridSensitiveInfoLegacy.deleteItem for implementation
      */
     @ReactMethod
     fun deleteItem(
@@ -496,7 +496,7 @@ class SensitiveInfoModule(reactContext: ReactApplicationContext) :
             sensitiveInfo.deleteItem(key, service)
 
             promise.resolve(null)
-        } catch (e: SensitiveInfoException) {
+        } catch (e: SensitiveInfoExceptionLegacy) {
             // Map known exception to error code
             promise.reject(e.code, e.message)
         } catch (e: Exception) {
@@ -548,7 +548,7 @@ class SensitiveInfoModule(reactContext: ReactApplicationContext) :
      * @param options Optional configuration object (service)
      * @param promise React Native promise returning boolean
      *
-     * @see HybridSensitiveInfo.hasItem for implementation
+     * @see HybridSensitiveInfoLegacy.hasItem for implementation
      */
     @ReactMethod
     fun hasItem(
@@ -609,7 +609,7 @@ class SensitiveInfoModule(reactContext: ReactApplicationContext) :
      * @param options Optional configuration object (service)
      * @param promise React Native promise returning string array
      *
-     * @see HybridSensitiveInfo.getAllItems for implementation
+     * @see HybridSensitiveInfoLegacy.getAllItems for implementation
      */
     @ReactMethod
     fun getAllItems(
@@ -680,7 +680,7 @@ class SensitiveInfoModule(reactContext: ReactApplicationContext) :
      * @param options Optional configuration object (service)
      * @param promise React Native promise for completion callback
      *
-     * @see HybridSensitiveInfo.clearService for implementation
+     * @see HybridSensitiveInfoLegacy.clearService for implementation
      */
     @ReactMethod
     fun clearService(
@@ -695,7 +695,7 @@ class SensitiveInfoModule(reactContext: ReactApplicationContext) :
             sensitiveInfo.clearService(service)
 
             promise.resolve(null)
-        } catch (e: SensitiveInfoException) {
+        } catch (e: SensitiveInfoExceptionLegacy) {
             // Map known exception to error code
             promise.reject(e.code, e.message)
         } catch (e: Exception) {

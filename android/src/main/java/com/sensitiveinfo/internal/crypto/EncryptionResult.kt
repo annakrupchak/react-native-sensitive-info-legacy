@@ -22,7 +22,7 @@ package com.sensitiveinfo.internal.crypto
  * **Retrieval Pattern**:
  * ```kotlin
  * val stored = loadFromPreferences()  // Contains both iv and ciphertext
- * val iv = IVManager.decodeFromBase64(stored.iv)
+ * val iv = IVManagerLegacy.decodeFromBase64(stored.iv)
  * val ciphertext = Base64.decode(stored.ciphertext, Base64.NO_WRAP)
  * val plaintext = decryptAES(key, ciphertext, iv)
  * ```
@@ -30,10 +30,10 @@ package com.sensitiveinfo.internal.crypto
  * @property ciphertext Raw encrypted bytes (already includes authentication tag for GCM)
  * @property iv Raw initialization vector bytes (12 bytes for AES-GCM)
  *
- * @see IVManager For IV generation
- * @see CryptoManager For encryption/decryption
+ * @see IVManagerLegacy For IV generation
+ * @see CryptoManagerLegacy For encryption/decryption
  */
-data class EncryptionResult(
+data class EncryptionResultLegacy(
     /**
      * The encrypted data.
      *
@@ -61,11 +61,11 @@ data class EncryptionResult(
     /**
      * Ensures proper equality comparison for byte arrays.
      *
-     * Two EncryptionResults are equal if both ciphertext and IV match.
+     * Two EncryptionResultLegacy objects are equal if both ciphertext and IV match.
      */
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (other !is EncryptionResult) return false
+        if (other !is EncryptionResultLegacy) return false
 
         if (!ciphertext.contentEquals(other.ciphertext)) return false
         if (!iv.contentEquals(other.iv)) return false
@@ -86,7 +86,7 @@ data class EncryptionResult(
      * String representation (masks sensitive data).
      */
     override fun toString(): String {
-        return "EncryptionResult(" +
+        return "EncryptionResultLegacy(" +
             "ciphertext=${ciphertext.size} bytes, " +
             "iv=${iv.size} bytes" +
             ")"

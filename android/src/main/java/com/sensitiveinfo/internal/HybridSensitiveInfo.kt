@@ -2,12 +2,12 @@ package com.sensitiveinfo.internal
 
 import android.content.Context
 import androidx.fragment.app.FragmentActivity
-import com.sensitiveinfo.internal.storage.SecureStorage
-import com.sensitiveinfo.internal.storage.StorageResult
-import com.sensitiveinfo.internal.storage.StorageMetadata
-import com.sensitiveinfo.internal.util.SensitiveInfoException
-import com.sensitiveinfo.internal.util.ActivityContextHolder
-import com.sensitiveinfo.internal.auth.AuthenticationPrompt
+import com.sensitiveinfo.internal.storage.SecureStorageLegacy
+import com.sensitiveinfo.internal.storage.StorageResultLegacyLegacy
+import com.sensitiveinfo.internal.storage.StorageMetadataLegacy
+import com.sensitiveinfo.internal.util.SensitiveInfoExceptionLegacyLegacy
+import com.sensitiveinfo.internal.util.ActivityContextHolderLegacy
+import com.sensitiveinfo.internal.auth.AuthenticationPromptLegacyLegacy
 
 /**
  * HybridSensitiveInfo.kt
@@ -99,7 +99,7 @@ import com.sensitiveinfo.internal.auth.AuthenticationPrompt
  *     value = "jwt-token-xyz",
  *     service = "myapp",
  *     accessControl = "secureEnclaveBiometry",
- *     authenticationPrompt = AuthenticationPrompt(
+ *     authenticationPrompt = AuthenticationPromptLegacy(
  *         title = "Authenticate",
  *         subtitle = "Verify your fingerprint",
  *         description = "Required to store authentication token"
@@ -120,9 +120,9 @@ import com.sensitiveinfo.internal.auth.AuthenticationPrompt
  * @see SecureStorage for storage implementation
  * @see BiometricAuthenticator for authentication implementation
  * @see CryptoManager for encryption/decryption
- * @see SensitiveInfoException for error types
+ * @see SensitiveInfoExceptionLegacy for error types
  */
-class HybridSensitiveInfo(
+class HybridSensitiveInfoLegacy(
     private val context: Context,
     private val activity: FragmentActivity? = null
 ) {
@@ -130,13 +130,13 @@ class HybridSensitiveInfo(
     /**
      * Delegate for all storage operations.
      *
-     * SecureStorage handles:
-     * - Encryption/decryption via CryptoManager
+     * SecureStorageLegacy handles:
+     * - Encryption/decryption via CryptoManagerLegacy
      * - Persistence to SharedPreferences
      * - Metadata tracking
      * - Migration of legacy entries
      */
-    private val storage = SecureStorage(
+    private val storage = SecureStorageLegacy(
         context = context,
         activity = activity
     )
@@ -176,7 +176,7 @@ class HybridSensitiveInfo(
      *     value = "jwt-token-xyz",
      *     service = "myapp",
      *     accessControl = "secureEnclaveBiometry",
-     *     authenticationPrompt = AuthenticationPrompt(
+     *     authenticationPrompt = AuthenticationPromptLegacy(
      *         title = "Authenticate",
      *         subtitle = "Please scan your fingerprint",
      *         description = "Required to store authentication token"
@@ -192,13 +192,13 @@ class HybridSensitiveInfo(
      * @param service Service namespace (defaults to package name)
      * @param accessControl Access control policy (defaults to "secureEnclaveBiometry")
      *
-     * @return StorageResult with metadata about the stored secret
+     * @return StorageResultLegacy with metadata about the stored secret
      *
-     * @throws SensitiveInfoException.BiometricNotAvailable if biometric requested but not available
-     * @throws SensitiveInfoException.BiometricLockout if too many failed attempts
-     * @throws SensitiveInfoException.UserCancelled if user cancels biometric prompt
-     * @throws SensitiveInfoException.EncryptionFailed if encryption fails
-     * @throws SensitiveInfoException.KeystoreUnavailable if AndroidKeyStore unavailable
+     * @throws SensitiveInfoExceptionLegacy.BiometricNotAvailable if biometric requested but not available
+     * @throws SensitiveInfoExceptionLegacy.BiometricLockout if too many failed attempts
+     * @throws SensitiveInfoExceptionLegacy.UserCancelled if user cancels biometric prompt
+     * @throws SensitiveInfoExceptionLegacy.EncryptionFailed if encryption fails
+     * @throws SensitiveInfoExceptionLegacy.KeystoreUnavailable if AndroidKeyStore unavailable
      *
      * @see BiometricAuthenticator for biometric implementation
      * @see SecureStorage for storage implementation
@@ -208,14 +208,14 @@ class HybridSensitiveInfo(
         value: String,
         service: String? = null,
         accessControl: String? = null,
-        authenticationPrompt: AuthenticationPrompt? = null
-    ): StorageResult {
+        authenticationPrompt: AuthenticationPromptLegacy? = null
+    ): StorageResultLegacy {
         // Validate inputs
         if (key.isEmpty()) {
-            throw SensitiveInfoException.InvalidConfiguration("key", "Cannot be empty")
+            throw SensitiveInfoExceptionLegacy.InvalidConfiguration("key", "Cannot be empty")
         }
         if (value.isEmpty()) {
-            throw SensitiveInfoException.InvalidConfiguration("value", "Cannot be empty")
+            throw SensitiveInfoExceptionLegacy.InvalidConfiguration("value", "Cannot be empty")
         }
 
         try {
@@ -228,14 +228,14 @@ class HybridSensitiveInfo(
                 prompt = authenticationPrompt
             )
 
-            return StorageResult(
+            return StorageResultLegacy(
                 value = "",
                 metadata = storageMetadata
             )
-        } catch (e: SensitiveInfoException) {
+        } catch (e: SensitiveInfoExceptionLegacy) {
             throw e
         } catch (e: Exception) {
-            throw SensitiveInfoException.EncryptionFailed("Failed to store item: ${e.message}", e)
+            throw SensitiveInfoExceptionLegacy.EncryptionFailed("Failed to store item: ${e.message}", e)
         }
     }
 
@@ -272,25 +272,25 @@ class HybridSensitiveInfo(
      * @param key Unique identifier for the secret
      * @param service Service namespace (defaults to package name)
      *
-     * @return StorageResult with decrypted value, or null if not found
+     * @return StorageResultLegacy with decrypted value, or null if not found
      *
-     * @throws SensitiveInfoException.DecryptionFailed if decryption fails
-     * @throws SensitiveInfoException.KeyInvalidated if biometric enrollment changed
-     * @throws SensitiveInfoException.UserCancelled if user cancels biometric prompt
-     * @throws SensitiveInfoException.KeystoreUnavailable if key not accessible
+     * @throws SensitiveInfoExceptionLegacy.DecryptionFailed if decryption fails
+     * @throws SensitiveInfoExceptionLegacy.KeyInvalidated if biometric enrollment changed
+     * @throws SensitiveInfoExceptionLegacy.UserCancelled if user cancels biometric prompt
+     * @throws SensitiveInfoExceptionLegacy.KeystoreUnavailable if key not accessible
      */
-    suspend fun getItem(key: String, service: String? = null): StorageResult? {
+    suspend fun getItem(key: String, service: String? = null): StorageResultLegacy? {
         if (key.isEmpty()) {
-            throw SensitiveInfoException.InvalidConfiguration("key", "Cannot be empty")
+            throw SensitiveInfoExceptionLegacy.InvalidConfiguration("key", "Cannot be empty")
         }
 
         return try {
-            // storage.getItem() already returns StorageResult with metadata
+            // storage.getItem() already returns StorageResultLegacy with metadata
             storage.getItem(key, service)
-        } catch (e: SensitiveInfoException) {
+        } catch (e: SensitiveInfoExceptionLegacy) {
             throw e
         } catch (e: Exception) {
-            throw SensitiveInfoException.DecryptionFailed("Failed to retrieve item: ${e.message}", e)
+            throw SensitiveInfoExceptionLegacy.DecryptionFailed("Failed to retrieve item: ${e.message}", e)
         }
     }
 
@@ -300,19 +300,19 @@ class HybridSensitiveInfo(
      * @param key Unique identifier for the secret
      * @param service Service namespace
      *
-     * @throws SensitiveInfoException if deletion fails
+     * @throws SensitiveInfoExceptionLegacy if deletion fails
      */
     fun deleteItem(key: String, service: String? = null) {
         if (key.isEmpty()) {
-            throw SensitiveInfoException.InvalidConfiguration("key", "Cannot be empty")
+            throw SensitiveInfoExceptionLegacy.InvalidConfiguration("key", "Cannot be empty")
         }
 
         try {
             storage.deleteItem(key, service)
-        } catch (e: SensitiveInfoException) {
+        } catch (e: SensitiveInfoExceptionLegacy) {
             throw e
         } catch (e: Exception) {
-            throw SensitiveInfoException.KeystoreUnavailable("Failed to delete item: ${e.message}", e)
+            throw SensitiveInfoExceptionLegacy.KeystoreUnavailable("Failed to delete item: ${e.message}", e)
         }
     }
 
@@ -326,7 +326,7 @@ class HybridSensitiveInfo(
      */
     fun hasItem(key: String, service: String? = null): Boolean {
         if (key.isEmpty()) {
-            throw SensitiveInfoException.InvalidConfiguration("key", "Cannot be empty")
+            throw SensitiveInfoExceptionLegacy.InvalidConfiguration("key", "Cannot be empty")
         }
 
         return try {
@@ -360,15 +360,15 @@ class HybridSensitiveInfo(
      *
      * @param service Service namespace
      *
-     * @throws SensitiveInfoException if cleanup fails
+     * @throws SensitiveInfoExceptionLegacy if cleanup fails
      */
     fun clearService(service: String? = null) {
         try {
             storage.clearService(service)
-        } catch (e: SensitiveInfoException) {
+        } catch (e: SensitiveInfoExceptionLegacy) {
             throw e
         } catch (e: Exception) {
-            throw SensitiveInfoException.KeystoreUnavailable("Failed to clear service: ${e.message}", e)
+            throw SensitiveInfoExceptionLegacy.KeystoreUnavailable("Failed to clear service: ${e.message}", e)
         }
     }
 }

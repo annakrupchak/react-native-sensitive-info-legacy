@@ -31,7 +31,7 @@ import java.security.SecureRandom
  *
  * @see https://csrc.nist.gov/publications/detail/sp/800-38d/final
  */
-object IVManager {
+object IVManagerLegacy {
 
     /**
      * Standard IV size for AES-GCM: 12 bytes (96 bits).
@@ -60,7 +60,7 @@ object IVManager {
      * Plaintext1 + IV0 → Ciphertext1 (SAME!) ← Vulnerable to pattern analysis
      *
      * // v6 (CORRECT - Random IV)
-     * val iv = IVManager.generateRandomIV()    // Different every time
+     * val iv = IVManagerLegacy.generateRandomIV()    // Different every time
      * Plaintext1 + IVa → CiphertextA
      * Plaintext1 + IVb → CiphertextB (DIFFERENT!) ← Semantically secure
      * ```
@@ -71,10 +71,10 @@ object IVManager {
      *
      * @example
      * ```kotlin
-     * val iv = IVManager.generateRandomIV()
+     * val iv = IVManagerLegacy.generateRandomIV()
      * assert(iv.size == 12)
      *
-     * val iv2 = IVManager.generateRandomIV()
+     * val iv2 = IVManagerLegacy.generateRandomIV()
      * assert(!iv.contentEquals(iv2))  // IVs should be different
      * ```
      */
@@ -101,8 +101,8 @@ object IVManager {
      *
      * @example
      * ```kotlin
-     * val iv = IVManager.generateRandomIV()
-     * val encoded = IVManager.encodeToBase64(iv)
+     * val iv = IVManagerLegacy.generateRandomIV()
+     * val encoded = IVManagerLegacy.encodeToBase64(iv)
      * // encoded: "9P6xL5K3mN8xQ2vV7dA9"
      * ```
      */
@@ -123,7 +123,7 @@ object IVManager {
      * @example
      * ```kotlin
      * val encoded = "9P6xL5K3mN8xQ2vV7dA9"
-     * val iv = IVManager.decodeFromBase64(encoded)
+     * val iv = IVManagerLegacy.decodeFromBase64(encoded)
      * assert(iv.size == 12)
      * ```
      */

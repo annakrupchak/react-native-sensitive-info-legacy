@@ -7,20 +7,20 @@ import android.os.Build
 import android.util.Base64
 import androidx.biometric.BiometricManager.Authenticators
 import androidx.fragment.app.FragmentActivity
-import com.sensitiveinfo.internal.auth.BiometricAuthenticator
-import com.sensitiveinfo.internal.auth.AuthenticationPrompt
-import com.sensitiveinfo.internal.crypto.AccessResolution
-import com.sensitiveinfo.internal.crypto.CryptoManager
-import com.sensitiveinfo.internal.crypto.LegacyCryptoManager
-import com.sensitiveinfo.internal.crypto.IVManager
-import com.sensitiveinfo.internal.crypto.KeyGenerator
-import com.sensitiveinfo.internal.util.SensitiveInfoException
-import com.sensitiveinfo.internal.util.ServiceNameResolver
-import com.sensitiveinfo.internal.util.AccessControlResolver
-import com.sensitiveinfo.internal.util.AccessControlConfig
-import com.sensitiveinfo.internal.util.AccessControl
-import com.sensitiveinfo.internal.util.SecurityLevel
-import com.sensitiveinfo.internal.util.ActivityContextHolder
+import com.sensitiveinfo.internal.auth.BiometricAuthenticatorLegacyLegacy
+import com.sensitiveinfo.internal.auth.AuthenticationPromptLegacyLegacy
+import com.sensitiveinfo.internal.crypto.AccessResolutionLegacyLegacy
+import com.sensitiveinfo.internal.crypto.CryptoManagerLegacyLegacy
+import com.sensitiveinfo.internal.crypto.LegacyCryptoManagerLegacyLegacyLegacy
+import com.sensitiveinfo.internal.crypto.IVManagerLegacy
+import com.sensitiveinfo.internal.crypto.KeyGeneratorLegacy
+import com.sensitiveinfo.internal.util.SensitiveInfoExceptionLegacyLegacy
+import com.sensitiveinfo.internal.util.ServiceNameResolverLegacy
+import com.sensitiveinfo.internal.util.AccessControlLegacyResolverLegacy
+import com.sensitiveinfo.internal.util.AccessControlLegacyConfigLegacyLegacy
+import com.sensitiveinfo.internal.util.AccessControlLegacyLegacy
+import com.sensitiveinfo.internal.util.SecurityLevelLegacyLegacy
+import com.sensitiveinfo.internal.util.ActivityContextHolderLegacy
 
 /**
  * Secure storage for sensitive data using encrypted SharedPreferences.
@@ -49,10 +49,10 @@ import com.sensitiveinfo.internal.util.ActivityContextHolder
  * @property preferencesName Name of SharedPreferences file (default: "sensitive_info")
  * @property activity Optional FragmentActivity for biometric prompts on Android 9
  *
- * @see CryptoManager For encryption/decryption
- * @see PersistedEntry For data model
+ * @see CryptoManagerLegacy For encryption/decryption
+ * @see PersistedEntryLegacy For data model
  */
-class SecureStorage(
+class SecureStorageLegacy(
     private val context: Context,
     private val preferencesName: String = "sensitive_info",
     private val activity: FragmentActivity? = null
@@ -75,9 +75,9 @@ class SecureStorage(
      *
      * **Workflow**:
      * 1. Generate key alias for this secret
-     * 2. Create CryptoManager (may trigger biometric setup)
+     * 2. Create CryptoManagerLegacy (may trigger biometric setup)
      * 3. Encrypt plaintext → (ciphertext, IV)
-     * 4. Create PersistedEntry with metadata
+     * 4. Create PersistedEntryLegacy with metadata
      * 5. Store in SharedPreferences as JSON
      *
      * @param key Unique identifier for the secret (e.g., "auth-token")
@@ -86,10 +86,10 @@ class SecureStorage(
      * @param accessControl Requested access control (defaults to "secureEnclaveBiometry")
      * @param useStrongBox Use StrongBox hardware if available
      *
-     * @return StorageMetadata describing what was stored
+     * @return StorageMetadataLegacy describing what was stored
      *
-     * @throws SensitiveInfoException.EncryptionFailed If encryption fails
-     * @throws SensitiveInfoException.KeystoreUnavailable If keystore unavailable
+     * @throws SensitiveInfoExceptionLegacy.EncryptionFailed If encryption fails
+     * @throws SensitiveInfoExceptionLegacy.KeystoreUnavailable If keystore unavailable
      *
      * @example
      * ```kotlin
@@ -105,17 +105,17 @@ class SecureStorage(
      * println("Stored with security: ${metadata.securityLevel}")
      * ```
      */
-    @Throws(SensitiveInfoException::class)
+    @Throws(SensitiveInfoExceptionLegacy::class)
     suspend fun setItem(
         key: String,
         value: String,
         service: String? = null,
         accessControl: String? = null,
         useStrongBox: Boolean = true,
-        prompt: AuthenticationPrompt? = null
-    ): StorageMetadata {
-        val resolvedService = ServiceNameResolver.resolve(context, service)
-        val baseConfig = AccessControlResolver.resolve(accessControl)
+        prompt: AuthenticationPromptLegacy? = null
+    ): StorageMetadataLegacy {
+        val resolvedService = ServiceNameResolverLegacy.resolve(context, service)
+        val baseConfig = AccessControlLegacyResolverLegacy.resolve(accessControl)
         val accessConfig = baseConfig.withStrongBoxPreference(
             resolveStrongBoxPreference(useStrongBox)
         )
@@ -140,9 +140,9 @@ class SecureStorage(
      *
      * **Workflow**:
      * 1. Look up entry in SharedPreferences
-     * 2. Parse JSON to PersistedEntry
+     * 2. Parse JSON to PersistedEntryLegacy
      * 3. Decode IV and ciphertext from Base64
-     * 4. Create CryptoManager
+     * 4. Create CryptoManagerLegacy
      * 5. Decrypt using stored IV
      * 6. Return plaintext
      *
@@ -151,9 +151,9 @@ class SecureStorage(
      *
      * @return Decrypted secret with metadata, or null if not found
      *
-     * @throws SensitiveInfoException.DecryptionFailed If decryption fails
-     * @throws SensitiveInfoException.KeyInvalidated If biometric enrollment changed
-     * @throws SensitiveInfoException.KeystoreUnavailable If key not accessible
+     * @throws SensitiveInfoExceptionLegacy.DecryptionFailed If decryption fails
+     * @throws SensitiveInfoExceptionLegacy.KeyInvalidated If biometric enrollment changed
+     * @throws SensitiveInfoExceptionLegacy.KeystoreUnavailable If key not accessible
      *
      * @example
      * ```kotlin
@@ -168,12 +168,12 @@ class SecureStorage(
      * }
      * ```
      */
-    @Throws(SensitiveInfoException::class)
+    @Throws(SensitiveInfoExceptionLegacy::class)
     suspend fun getItem(
         key: String,
         service: String? = null
-    ): StorageResult? {
-        val resolvedService = ServiceNameResolver.resolve(context, service)
+    ): StorageResultLegacy? {
+        val resolvedService = ServiceNameResolverLegacy.resolve(context, service)
         val storageKey = "$resolvedService::$key"
 
         // Look up in SharedPreferences
@@ -181,8 +181,8 @@ class SecureStorage(
             ?: return null
 
         // Parse JSON
-        val entry = PersistedEntry.fromJson(json)
-            ?: throw SensitiveInfoException.DecryptionFailed("Failed to parse stored entry")
+        val entry = PersistedEntryLegacy.fromJson(json)
+            ?: throw SensitiveInfoExceptionLegacy.DecryptionFailed("Failed to parse stored entry")
 
         val keyAlias = generateKeyAlias(resolvedService, key)
         val decodedCiphertext = decodeCiphertext(entry.ciphertext)
@@ -201,20 +201,20 @@ class SecureStorage(
 
         val freshEntry = if (migrated) {
             preferences.getString("$resolvedService::$key", null)
-                ?.let { PersistedEntry.fromJson(it) }
+                ?.let { PersistedEntryLegacy.fromJson(it) }
                 ?: entry
         } else {
             entry
         }
 
-        val metadata = StorageMetadata(
+        val metadata = StorageMetadataLegacy(
             securityLevel = freshEntry.securityLevel,
             accessControl = freshEntry.accessControl,
             backend = "preferences",
             timestamp = freshEntry.timestamp
         )
 
-        return StorageResult(value = plaintext, metadata = metadata)
+        return StorageResultLegacy(value = plaintext, metadata = metadata)
     }
 
     /**
@@ -223,14 +223,14 @@ class SecureStorage(
      * @param key Secret identifier
      * @param service Service namespace
      *
-     * @throws SensitiveInfoException.KeystoreUnavailable If deletion fails
+     * @throws SensitiveInfoExceptionLegacy.KeystoreUnavailable If deletion fails
      */
-    @Throws(SensitiveInfoException::class)
+    @Throws(SensitiveInfoExceptionLegacy::class)
     fun deleteItem(
         key: String,
         service: String? = null
     ) {
-        val resolvedService = ServiceNameResolver.resolve(context, service)
+        val resolvedService = ServiceNameResolverLegacy.resolve(context, service)
         val storageKey = "$resolvedService::$key"
 
         preferences.edit().remove(storageKey).apply()
@@ -238,7 +238,7 @@ class SecureStorage(
         // Also delete the key from keystore
         val keyAlias = generateKeyAlias(resolvedService, key)
         try {
-            val crypto = LegacyCryptoManager(keyAlias)
+            val crypto = LegacyCryptoManagerLegacyLegacy(keyAlias)
             crypto.invalidateKey()
         } catch (e: Exception) {
             // Key may not exist, that's OK
@@ -254,7 +254,7 @@ class SecureStorage(
      * @return true if the secret exists and can be retrieved
      */
     fun hasItem(key: String, service: String? = null): Boolean {
-        val resolvedService = ServiceNameResolver.resolve(context, service)
+        val resolvedService = ServiceNameResolverLegacy.resolve(context, service)
         val storageKey = "$resolvedService::$key"
         return preferences.contains(storageKey)
     }
@@ -267,7 +267,7 @@ class SecureStorage(
      * @return List of key names (does not return values)
      */
     fun getAllItems(service: String? = null): List<String> {
-        val resolvedService = ServiceNameResolver.resolve(context, service)
+        val resolvedService = ServiceNameResolverLegacy.resolve(context, service)
         val prefix = "$resolvedService::"
 
         return preferences.all.keys.asSequence()
@@ -283,11 +283,11 @@ class SecureStorage(
      *
      * @param service Service namespace
      *
-     * @throws SensitiveInfoException.KeystoreUnavailable If cleanup fails
+     * @throws SensitiveInfoExceptionLegacy.KeystoreUnavailable If cleanup fails
      */
-    @Throws(SensitiveInfoException::class)
+    @Throws(SensitiveInfoExceptionLegacy::class)
     fun clearService(service: String? = null) {
-        val resolvedService = ServiceNameResolver.resolve(context, service)
+        val resolvedService = ServiceNameResolverLegacy.resolve(context, service)
         val prefix = "$resolvedService::"
 
         // Get all keys to delete
@@ -305,7 +305,7 @@ class SecureStorage(
             val key = storageKey.removePrefix(prefix)
             val keyAlias = generateKeyAlias(resolvedService, key)
             try {
-                val crypto = LegacyCryptoManager(keyAlias)
+                val crypto = LegacyCryptoManagerLegacyLegacy(keyAlias)
                 crypto.invalidateKey()
             } catch (e: Exception) {
                 // Key may not exist, continue
@@ -327,8 +327,8 @@ class SecureStorage(
      * 6. Encryption proceeds
      *
      * **Without pre-creation**:
-     * If you try to encrypt without creating the key first, CryptoManager.encrypt() will fail
-     * because it calls KeyGenerator.getKey() which throws an exception if the key doesn't exist.
+     * If you try to encrypt without creating the key first, CryptoManagerLegacy.encrypt() will fail
+     * because it calls KeyGeneratorLegacy.getKey() which throws an exception if the key doesn't exist.
      *
      * **With pre-creation** (this method):
      * The key is created upfront with the correct access control settings, so encryption
@@ -339,7 +339,7 @@ class SecureStorage(
      * @param accessControl Requested access control (defaults to "secureEnclaveBiometry")
      * @param useStrongBox Use StrongBox hardware if available
      *
-     * @throws SensitiveInfoException.KeystoreUnavailable If key creation fails
+     * @throws SensitiveInfoExceptionLegacy.KeystoreUnavailable If key creation fails
      *
      * @example
      * ```kotlin
@@ -361,26 +361,26 @@ class SecureStorage(
      * )
      * ```
      */
-    @Throws(SensitiveInfoException::class)
+    @Throws(SensitiveInfoExceptionLegacy::class)
     fun prepareKey(
         key: String,
         service: String? = null,
         accessControl: String? = null,
         useStrongBox: Boolean = true
     ) {
-        val resolvedService = ServiceNameResolver.resolve(context, service)
-        val accessConfig = AccessControlResolver
+        val resolvedService = ServiceNameResolverLegacy.resolve(context, service)
+        val accessConfig = AccessControlLegacyResolver
             .resolve(accessControl)
             .withStrongBoxPreference(resolveStrongBoxPreference(useStrongBox))
         val keyAlias = generateKeyAlias(resolvedService, key)
 
-        val crypto = CryptoManager(authenticator = null)
+        val crypto = CryptoManagerLegacy(authenticator = null)
         try {
             crypto.ensureKey(keyAlias, buildResolution(accessConfig))
-        } catch (e: SensitiveInfoException) {
+        } catch (e: SensitiveInfoExceptionLegacy) {
             throw e
         } catch (e: Exception) {
-            throw SensitiveInfoException.KeystoreUnavailable(
+            throw SensitiveInfoExceptionLegacy.KeystoreUnavailable(
                 "Failed to prepare key: ${e.message}",
                 e
             )
@@ -411,22 +411,22 @@ class SecureStorage(
         key: String,
         value: String,
         accessControl: String?,
-        accessConfig: AccessControlConfig,
+        accessConfig: AccessControlLegacyConfigLegacy,
         keyAlias: String,
-        prompt: AuthenticationPrompt?,
+        prompt: AuthenticationPromptLegacy?,
         timestamp: Long
-    ): StorageMetadata {
+    ): StorageMetadataLegacy {
         val authenticator = if (accessConfig.requiresAuthentication) {
-            val hostActivity = activity ?: ActivityContextHolder.getActivity() ?: throw SensitiveInfoException.EncryptionFailed(
+            val hostActivity = activity ?: ActivityContextHolderLegacy.getActivity() ?: throw SensitiveInfoExceptionLegacy.EncryptionFailed(
                 "Authentication requires an active FragmentActivity",
                 IllegalStateException("No active FragmentActivity registered")
             )
-            BiometricAuthenticator(context, hostActivity)
+            BiometricAuthenticatorLegacy(context, hostActivity)
         } else {
             null
         }
 
-        val crypto = CryptoManager(authenticator)
+        val crypto = CryptoManagerLegacy(authenticator)
         val resolution = buildResolution(accessConfig)
         val encrypted = crypto.encrypt(
             alias = keyAlias,
@@ -435,15 +435,15 @@ class SecureStorage(
             prompt = prompt
         )
 
-        val storedAccessControl = accessControl ?: accessConfig.preferenceName()
-        val entry = PersistedEntry(
+        val storedAccessControlLegacy = accessControl ?: accessConfig.preferenceName()
+        val entry = PersistedEntryLegacy(
             key = key,
             service = resolvedService,
             ciphertext = Base64.encodeToString(encrypted.ciphertext, Base64.NO_WRAP),
-            iv = IVManager.encodeToBase64(encrypted.iv),
+            iv = IVManagerLegacy.encodeToBase64(encrypted.iv),
             timestamp = timestamp,
             securityLevel = securityLevelMetadata(accessConfig.securityLevel),
-            accessControl = storedAccessControl,
+            accessControl = storedAccessControlLegacy,
             version = CURRENT_VERSION,
             authenticators = accessConfig.allowedAuthenticators,
             requiresAuthentication = accessConfig.requiresAuthentication,
@@ -455,7 +455,7 @@ class SecureStorage(
             .putString(entry.getStorageKey(), entry.toJson())
             .apply()
 
-        return StorageMetadata(
+        return StorageMetadataLegacy(
             securityLevel = entry.securityLevel,
             accessControl = entry.accessControl,
             backend = "preferences",
@@ -468,28 +468,28 @@ class SecureStorage(
         key: String,
         value: String,
         accessControl: String?,
-        accessConfig: AccessControlConfig,
+        accessConfig: AccessControlLegacyConfigLegacy,
         keyAlias: String,
         timestamp: Long
-    ): StorageMetadata {
-        val crypto = LegacyCryptoManager(keyAlias)
+    ): StorageMetadataLegacy {
+        val crypto = LegacyCryptoManagerLegacyLegacy(keyAlias)
         val encrypted = crypto.encrypt(value.toByteArray(Charsets.UTF_8))
 
-        val storedAccessControl = accessControl ?: accessConfig.preferenceName()
+        val storedAccessControlLegacy = accessControl ?: accessConfig.preferenceName()
         val securityLevel = when {
             accessConfig.requireBiometric -> "biometry"
             accessConfig.requireDeviceCredential -> "deviceCredential"
             else -> "software"
         }
 
-        val entry = PersistedEntry(
+        val entry = PersistedEntryLegacy(
             key = key,
             service = resolvedService,
             ciphertext = Base64.encodeToString(encrypted.ciphertext, Base64.NO_WRAP),
-            iv = IVManager.encodeToBase64(encrypted.iv),
+            iv = IVManagerLegacy.encodeToBase64(encrypted.iv),
             timestamp = timestamp,
             securityLevel = securityLevel,
-            accessControl = storedAccessControl,
+            accessControl = storedAccessControlLegacy,
             version = LEGACY_METADATA_VERSION,
             authenticators = when {
                 accessConfig.requireBiometric && accessConfig.requireDeviceCredential -> AUTH_BIOMETRIC_AND_DEVICE
@@ -506,7 +506,7 @@ class SecureStorage(
             .putString(entry.getStorageKey(), entry.toJson())
             .apply()
 
-        return StorageMetadata(
+        return StorageMetadataLegacy(
             securityLevel = entry.securityLevel,
             accessControl = entry.accessControl,
             backend = "preferences",
@@ -518,7 +518,7 @@ class SecureStorage(
         return try {
             Base64.decode(encoded, Base64.NO_WRAP)
         } catch (e: Exception) {
-            throw SensitiveInfoException.DecryptionFailed(
+            throw SensitiveInfoExceptionLegacy.DecryptionFailed(
                 "Failed to decode ciphertext from storage: ${e.message}",
                 e
             )
@@ -527,9 +527,9 @@ class SecureStorage(
 
     private fun decodeIv(encoded: String): ByteArray {
         return try {
-            IVManager.decodeFromBase64(encoded)
+            IVManagerLegacy.decodeFromBase64(encoded)
         } catch (e: Exception) {
-            throw SensitiveInfoException.DecryptionFailed(
+            throw SensitiveInfoExceptionLegacy.DecryptionFailed(
                 "Failed to decode IV from storage: ${e.message}",
                 e
             )
@@ -538,7 +538,7 @@ class SecureStorage(
 
     private suspend fun decryptEntry(
         keyAlias: String,
-        entry: PersistedEntry,
+        entry: PersistedEntryLegacy,
         ciphertext: ByteArray,
         iv: ByteArray,
         resolvedService: String,
@@ -562,22 +562,22 @@ class SecureStorage(
 
     private suspend fun decryptModern(
         keyAlias: String,
-        entry: PersistedEntry,
+        entry: PersistedEntryLegacy,
         ciphertext: ByteArray,
         iv: ByteArray
     ): Pair<ByteArray, Boolean> {
         val resolution = buildResolutionFromEntry(entry)
         val authenticator = if (resolution.requiresAuthentication) {
-            val hostActivity = activity ?: ActivityContextHolder.getActivity() ?: throw SensitiveInfoException.DecryptionFailed(
+            val hostActivity = activity ?: ActivityContextHolderLegacy.getActivity() ?: throw SensitiveInfoExceptionLegacy.DecryptionFailed(
                 "Authentication requires an active FragmentActivity",
                 IllegalStateException("No active FragmentActivity registered")
             )
-            BiometricAuthenticator(context, hostActivity)
+            BiometricAuthenticatorLegacy(context, hostActivity)
         } else {
             null
         }
 
-        val crypto = CryptoManager(authenticator)
+        val crypto = CryptoManagerLegacy(authenticator)
         val plaintext = crypto.decrypt(
             alias = keyAlias,
             ciphertext = ciphertext,
@@ -591,7 +591,7 @@ class SecureStorage(
 
     private suspend fun decryptLegacy(
         keyAlias: String,
-        entry: PersistedEntry,
+        entry: PersistedEntryLegacy,
         ciphertext: ByteArray,
         iv: ByteArray,
         resolvedService: String,
@@ -600,12 +600,12 @@ class SecureStorage(
     ): Pair<ByteArray, Boolean> {
         if (Build.VERSION.SDK_INT == Build.VERSION_CODES.P &&
             entry.securityLevel.equals("biometry", ignoreCase = true)) {
-            val bioActivity = activity ?: ActivityContextHolder.getActivity()
+            val bioActivity = activity ?: ActivityContextHolderLegacy.getActivity()
             if (bioActivity != null) {
-                val bioAuth = BiometricAuthenticator(context, bioActivity)
+                val bioAuth = BiometricAuthenticatorLegacy(context, bioActivity)
                 try {
                     bioAuth.authenticate(
-                        prompt = AuthenticationPrompt(
+                        prompt = AuthenticationPromptLegacy(
                             title = "Authenticate",
                             subtitle = "Biometric authentication required",
                             description = "Authenticate to access your secure data",
@@ -614,13 +614,13 @@ class SecureStorage(
                         cipher = null,
                         allowDeviceCredential = true
                     )
-                } catch (e: SensitiveInfoException.AuthenticationCanceled) {
-                    throw SensitiveInfoException.DecryptionFailed(
+                } catch (e: SensitiveInfoExceptionLegacy.AuthenticationCanceled) {
+                    throw SensitiveInfoExceptionLegacy.DecryptionFailed(
                         "Authentication canceled by user",
                         e
                     )
-                } catch (e: SensitiveInfoException.BiometryLockout) {
-                    throw SensitiveInfoException.DecryptionFailed(
+                } catch (e: SensitiveInfoExceptionLegacy.BiometryLockout) {
+                    throw SensitiveInfoExceptionLegacy.DecryptionFailed(
                         "Biometric locked due to too many failed attempts",
                         e
                     )
@@ -628,7 +628,7 @@ class SecureStorage(
             }
         }
 
-        val crypto = LegacyCryptoManager(keyAlias)
+        val crypto = LegacyCryptoManagerLegacyLegacy(keyAlias)
         val plaintext = crypto.decrypt(ciphertext, iv)
 
         val migrated = version < LEGACY_METADATA_VERSION
@@ -648,16 +648,16 @@ class SecureStorage(
         resolvedService: String,
         key: String,
         plaintext: String,
-        previous: PersistedEntry,
+        previous: PersistedEntryLegacy,
         keyAlias: String
     ) {
-        val baseConfig = AccessControlResolver.resolve(previous.accessControl)
+        val baseConfig = AccessControlLegacyResolverLegacy.resolve(previous.accessControl)
         val accessConfig = baseConfig.withStrongBoxPreference(
             resolveStrongBoxPreference(previous.useStrongBox == true)
         )
         try {
             // Ensure key exists (legacy stores may have lost it if user cleared keystore manually)
-            KeyGenerator.generateOrGetKey(
+            KeyGeneratorLegacy.generateOrGetKey(
                 alias = keyAlias,
                 requireBiometric = accessConfig.requireBiometric,
                 requireDeviceCredential = accessConfig.requireDeviceCredential,
@@ -678,8 +678,8 @@ class SecureStorage(
         )
     }
 
-    private fun buildResolution(config: AccessControlConfig): AccessResolution {
-        return AccessResolution(
+    private fun buildResolution(config: AccessControlLegacyConfigLegacy): AccessResolutionLegacy {
+        return AccessResolutionLegacy(
             accessControl = config.policy,
             securityLevel = config.securityLevel,
             requiresAuthentication = config.requiresAuthentication,
@@ -689,8 +689,8 @@ class SecureStorage(
         )
     }
 
-    private fun buildResolutionFromEntry(entry: PersistedEntry): AccessResolution {
-        val fallbackConfig = AccessControlResolver.resolve(entry.accessControl)
+    private fun buildResolutionFromEntry(entry: PersistedEntryLegacy): AccessResolutionLegacy {
+        val fallbackConfig = AccessControlLegacyResolverLegacy.resolve(entry.accessControl)
         val authenticators = when (entry.version ?: 1) {
             in Int.MIN_VALUE until LEGACY_METADATA_VERSION -> mapLegacyAuthenticatorFlags(entry.authenticators, fallbackConfig.allowedAuthenticators)
             LEGACY_METADATA_VERSION -> mapLegacyAuthenticatorFlags(entry.authenticators, fallbackConfig.allowedAuthenticators)
@@ -707,10 +707,10 @@ class SecureStorage(
             entry.useStrongBox ?: fallbackConfig.useStrongBox
         )
 
-        val accessPolicy = mapAccessControl(entry.accessControl)
-        val securityLevel = mapSecurityLevel(entry.securityLevel, fallbackConfig.securityLevel)
+        val accessPolicy = mapAccessControlLegacy(entry.accessControl)
+        val securityLevel = mapSecurityLevelLegacy(entry.securityLevel, fallbackConfig.securityLevel)
 
-        return AccessResolution(
+        return AccessResolutionLegacy(
             accessControl = accessPolicy,
             securityLevel = securityLevel,
             requiresAuthentication = requiresAuthentication,
@@ -729,35 +729,35 @@ class SecureStorage(
         }
     }
 
-    private fun mapAccessControl(value: String?): AccessControl {
+    private fun mapAccessControlLegacy(value: String?): AccessControlLegacy {
         return when (value) {
-            "secureEnclaveBiometry" -> AccessControl.SECUREENCLAVEBIOMETRY
-            "biometryCurrentSet" -> AccessControl.BIOMETRYCURRENTSET
-            "biometryAny" -> AccessControl.BIOMETRYANY
-            "devicePasscode" -> AccessControl.DEVICEPASSCODE
-            "none" -> AccessControl.NONE
-            else -> AccessControl.SECUREENCLAVEBIOMETRY
+            "secureEnclaveBiometry" -> AccessControlLegacy.SECUREENCLAVEBIOMETRY
+            "biometryCurrentSet" -> AccessControlLegacy.BIOMETRYCURRENTSET
+            "biometryAny" -> AccessControlLegacy.BIOMETRYANY
+            "devicePasscode" -> AccessControlLegacy.DEVICEPASSCODE
+            "none" -> AccessControlLegacy.NONE
+            else -> AccessControlLegacy.SECUREENCLAVEBIOMETRY
         }
     }
 
-    private fun mapSecurityLevel(value: String?, fallback: SecurityLevel): SecurityLevel {
+    private fun mapSecurityLevelLegacy(value: String?, fallback: SecurityLevelLegacy): SecurityLevelLegacy {
         return when (value?.lowercase()) {
-            "secureenclave" -> SecurityLevel.SECUREENCLAVE
-            "strongbox" -> SecurityLevel.STRONGBOX
-            "biometry" -> SecurityLevel.BIOMETRY
-            "devicecredential" -> SecurityLevel.DEVICECREDENTIAL
-            "software" -> SecurityLevel.SOFTWARE
+            "secureenclave" -> SecurityLevelLegacy.SECUREENCLAVE
+            "strongbox" -> SecurityLevelLegacy.STRONGBOX
+            "biometry" -> SecurityLevelLegacy.BIOMETRY
+            "devicecredential" -> SecurityLevelLegacy.DEVICECREDENTIAL
+            "software" -> SecurityLevelLegacy.SOFTWARE
             else -> fallback
         }
     }
 
-    private fun securityLevelMetadata(level: SecurityLevel): String {
+    private fun securityLevelMetadata(level: SecurityLevelLegacy): String {
         return when (level) {
-            SecurityLevel.SECUREENCLAVE -> "secureEnclave"
-            SecurityLevel.STRONGBOX -> "strongBox"
-            SecurityLevel.BIOMETRY -> "biometry"
-            SecurityLevel.DEVICECREDENTIAL -> "deviceCredential"
-            SecurityLevel.SOFTWARE -> "software"
+            SecurityLevelLegacy.SECUREENCLAVE -> "secureEnclave"
+            SecurityLevelLegacy.STRONGBOX -> "strongBox"
+            SecurityLevelLegacy.BIOMETRY -> "biometry"
+            SecurityLevelLegacy.DEVICECREDENTIAL -> "deviceCredential"
+            SecurityLevelLegacy.SOFTWARE -> "software"
         }
     }
 

@@ -4,8 +4,8 @@ import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import androidx.biometric.BiometricManager.Authenticators
-import com.sensitiveinfo.internal.util.SensitiveInfoException
-import com.sensitiveinfo.internal.util.SecurityAvailabilitySnapshot
+import com.sensitiveinfo.internal.util.SensitiveInfoExceptionLegacyLegacy
+import com.sensitiveinfo.internal.util.SecurityAvailabilitySnapshotLegacyLegacy
 
 /**
  * Centralizes Android API-level-specific key authentication configuration.
@@ -26,7 +26,7 @@ import com.sensitiveinfo.internal.util.SecurityAvailabilitySnapshot
  * - Never duplicate in CryptoManager, KeyGenerator, or SecureStorage
  * - If a new Android version adds capabilities, extend here.
  */
-internal object KeyAuthenticationStrategy {
+internal object KeyAuthenticationStrategyLegacy {
 
     /**
      * Applies authentication configuration to key generation parameters.
@@ -35,14 +35,14 @@ internal object KeyAuthenticationStrategy {
      * authentication requirements until the key is deleted.
      *
      * @param builder KeyGenParameterSpec.Builder to configure
-     * @param resolution AccessResolution describing requested authentication
+     * @param resolution AccessResolutionLegacy describing requested authentication
      *
-     * @throws SensitiveInfoException If the requested authentication is impossible on this device
+     * @throws SensitiveInfoExceptionLegacy If the requested authentication is impossible on this device
      */
-    @Throws(SensitiveInfoException::class)
+    @Throws(SensitiveInfoExceptionLegacy::class)
     fun applyToKeyGeneration(
         builder: KeyGenParameterSpec.Builder,
-        resolution: AccessResolution
+        resolution: AccessResolutionLegacy
     ) {
         // If no authentication is required, nothing to do
         if (!resolution.requiresAuthentication) {
@@ -78,7 +78,7 @@ internal object KeyAuthenticationStrategy {
      */
     private fun applyModern(
         builder: KeyGenParameterSpec.Builder,
-        resolution: AccessResolution
+        resolution: AccessResolutionLegacy
     ) {
         builder.setUserAuthenticationRequired(true)
 
@@ -98,7 +98,7 @@ internal object KeyAuthenticationStrategy {
      */
     private fun applyApi29(
         builder: KeyGenParameterSpec.Builder,
-        resolution: AccessResolution
+        resolution: AccessResolutionLegacy
     ) {
         builder.setUserAuthenticationRequired(true)
 
@@ -140,7 +140,7 @@ internal object KeyAuthenticationStrategy {
      */
     private fun applyApi28(
         builder: KeyGenParameterSpec.Builder,
-        resolution: AccessResolution
+        resolution: AccessResolutionLegacy
     ) {
         // Android 9 relies on application-level authentication; keystore auth is disabled.
         builder.setUserAuthenticationRequired(false)
@@ -211,7 +211,7 @@ internal object KeyAuthenticationStrategy {
      *
      * @return true if BiometricAuthenticator prompt should be shown
      */
-    fun requiresUserAuthentication(resolution: AccessResolution): Boolean {
+    fun requiresUserAuthentication(resolution: AccessResolutionLegacy): Boolean {
         return resolution.requiresAuthentication
     }
 
@@ -223,8 +223,8 @@ internal object KeyAuthenticationStrategy {
      * @return true if this resolution can be applied
      */
     fun isApplicable(
-        resolution: AccessResolution,
-        availability: SecurityAvailabilitySnapshot
+        resolution: AccessResolutionLegacy,
+        availability: SecurityAvailabilitySnapshotLegacy
     ): Boolean {
         if (!resolution.requiresAuthentication) {
             return true  // Plain keys always work

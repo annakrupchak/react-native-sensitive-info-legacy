@@ -3,7 +3,7 @@ package com.sensitiveinfo.internal.crypto
 import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
-import com.sensitiveinfo.internal.util.SensitiveInfoException
+import com.sensitiveinfo.internal.util.SensitiveInfoExceptionLegacyLegacy
 import javax.crypto.KeyGenerator
 import java.security.KeyStore
 
@@ -29,7 +29,7 @@ import java.security.KeyStore
  *
  * @see https://developer.android.com/training/articles/keystore
  */
-object KeyGenerator {
+object KeyGeneratorLegacy {
 
     const val KEYSTORE_PROVIDER = "AndroidKeyStore"
     const val ENCRYPTION_ALGORITHM = KeyProperties.KEY_ALGORITHM_AES
@@ -64,8 +64,8 @@ object KeyGenerator {
      *
      * @return The generated key (for immediate use in encryption)
      *
-     * @throws SensitiveInfoException.KeystoreUnavailable If AndroidKeyStore not available
-     * @throws SensitiveInfoException.EncryptionFailed If key generation fails
+     * @throws SensitiveInfoExceptionLegacy.KeystoreUnavailable If AndroidKeyStore not available
+     * @throws SensitiveInfoExceptionLegacy.EncryptionFailed If key generation fails
      *
      * @example
      * ```kotlin
@@ -77,7 +77,7 @@ object KeyGenerator {
      * )
      * ```
      */
-    @Throws(SensitiveInfoException::class)
+    @Throws(SensitiveInfoExceptionLegacy::class)
     fun generateOrGetKey(
         alias: String,
         requireBiometric: Boolean = true,
@@ -125,14 +125,14 @@ object KeyGenerator {
             }
 
             // All attempts failed
-            throw SensitiveInfoException.EncryptionFailed(
+            throw SensitiveInfoExceptionLegacy.EncryptionFailed(
                 "Failed to generate key: all attempts failed",
                 Exception("Could not create key with alias: $alias")
             )
         } catch (e: Exception) {
             throw when (e) {
-                is SensitiveInfoException -> e
-                else -> SensitiveInfoException.EncryptionFailed(
+                is SensitiveInfoExceptionLegacy -> e
+                else -> SensitiveInfoExceptionLegacy.EncryptionFailed(
                     "Key generation failed: ${e.message}",
                     e
                 )
@@ -234,17 +234,17 @@ object KeyGenerator {
      * @param alias Key alias (must previously exist)
      * @return The stored key
      *
-     * @throws SensitiveInfoException.KeystoreUnavailable If key not found or keystore unavailable
+     * @throws SensitiveInfoExceptionLegacy.KeystoreUnavailable If key not found or keystore unavailable
      *
      * @example
      * ```kotlin
      * val key = KeyGenerator.getKey("auth_token_key")
      * ```
      */
-    @Throws(SensitiveInfoException::class)
+    @Throws(SensitiveInfoExceptionLegacy::class)
     fun getKey(alias: String): javax.crypto.SecretKey {
         return getKeyOrNull(alias)
-            ?: throw SensitiveInfoException.KeystoreUnavailable(
+            ?: throw SensitiveInfoExceptionLegacy.KeystoreUnavailable(
                 "Key '$alias' not found in keystore"
             )
     }
@@ -282,7 +282,7 @@ object KeyGenerator {
      *
      * @param alias Key alias to delete
      *
-     * @throws SensitiveInfoException.KeystoreUnavailable If deletion fails
+     * @throws SensitiveInfoExceptionLegacy.KeystoreUnavailable If deletion fails
      *
      * @example
      * ```kotlin
@@ -290,14 +290,14 @@ object KeyGenerator {
      * // Key is now gone, can't decrypt old ciphertexts
      * ```
      */
-    @Throws(SensitiveInfoException::class)
+    @Throws(SensitiveInfoExceptionLegacy::class)
     fun deleteKey(alias: String) {
         try {
             val keyStore = KeyStore.getInstance(KEYSTORE_PROVIDER)
             keyStore.load(null)
             keyStore.deleteEntry(alias)
         } catch (e: Exception) {
-            throw SensitiveInfoException.KeystoreUnavailable(
+            throw SensitiveInfoExceptionLegacy.KeystoreUnavailable(
                 "Failed to delete key '$alias': ${e.message}",
                 e
             )

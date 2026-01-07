@@ -6,13 +6,13 @@ import androidx.biometric.BiometricManager.Authenticators
 /**
  * Maps enum access control identifiers to stored preference strings.
  */
-private fun accessControlPreferenceName(policy: AccessControl): String {
+private fun accessControlPreferenceName(policy: AccessControlLegacy): String {
     return when (policy) {
-        AccessControl.SECUREENCLAVEBIOMETRY -> "secureEnclaveBiometry"
-        AccessControl.BIOMETRYCURRENTSET -> "biometryCurrentSet"
-        AccessControl.BIOMETRYANY -> "biometryAny"
-        AccessControl.DEVICEPASSCODE -> "devicePasscode"
-        AccessControl.NONE -> "none"
+        AccessControlLegacy.SECUREENCLAVEBIOMETRY -> "secureEnclaveBiometry"
+        AccessControlLegacy.BIOMETRYCURRENTSET -> "biometryCurrentSet"
+        AccessControlLegacy.BIOMETRYANY -> "biometryAny"
+        AccessControlLegacy.DEVICEPASSCODE -> "devicePasscode"
+        AccessControlLegacy.NONE -> "none"
     }
 }
 
@@ -28,7 +28,7 @@ private fun accessControlPreferenceName(policy: AccessControl): String {
  *
  * This ensures consistency and predictability across API calls.
  */
-object ServiceNameResolver {
+object ServiceNameResolverLegacy {
 
     /**
      * Resolves a service name to a concrete value.
@@ -40,11 +40,11 @@ object ServiceNameResolver {
      * @example
      * ```kotlin
      * // No service specified
-     * val svc1 = ServiceNameResolver.resolve(context, null)
+     * val svc1 = ServiceNameResolverLegacy.resolve(context, null)
      * // Returns: "com.example.myapp"
      *
      * // Service specified
-     * val svc2 = ServiceNameResolver.resolve(context, "auth")
+     * val svc2 = ServiceNameResolverLegacy.resolve(context, "auth")
      * // Returns: "auth"
      * ```
      */
@@ -58,7 +58,7 @@ object ServiceNameResolver {
  *
  * Provides sensible defaults and validates user input.
  */
-object AccessControlResolver {
+object AccessControlResolverLegacy {
 
     /**
      * Resolves access control preference to concrete configuration.
@@ -71,67 +71,67 @@ object AccessControlResolver {
      *
      * @example
      * ```kotlin
-     * val config = AccessControlResolver.resolve("secureEnclaveBiometry")
+     * val config = AccessControlResolverLegacy.resolve("secureEnclaveBiometry")
      * // Returns config with biometric + device credential fallback
      * ```
      */
-    fun resolve(preference: String?): AccessControlConfig {
+    fun resolve(preference: String?): AccessControlConfigLegacy {
         return when (preference) {
-            "secureEnclaveBiometry" -> AccessControlConfig(
-                policy = AccessControl.SECUREENCLAVEBIOMETRY,
+            "secureEnclaveBiometry" -> AccessControlConfigLegacy(
+                policy = AccessControlLegacy.SECUREENCLAVEBIOMETRY,
                 requireBiometric = true,
                 requireDeviceCredential = true,
                 allowedAuthenticators = Authenticators.BIOMETRIC_STRONG or Authenticators.DEVICE_CREDENTIAL,
                 useStrongBox = true,
                 invalidateOnEnrollment = true,
-                securityLevel = SecurityLevel.STRONGBOX
+                securityLevel = SecurityLevelLegacy.STRONGBOX
             )
-            "biometryCurrentSet" -> AccessControlConfig(
-                policy = AccessControl.BIOMETRYCURRENTSET,
+            "biometryCurrentSet" -> AccessControlConfigLegacy(
+                policy = AccessControlLegacy.BIOMETRYCURRENTSET,
                 requireBiometric = true,
                 requireDeviceCredential = false,
                 allowedAuthenticators = Authenticators.BIOMETRIC_STRONG,
                 useStrongBox = false,
                 invalidateOnEnrollment = true,
-                securityLevel = SecurityLevel.BIOMETRY
+                securityLevel = SecurityLevelLegacy.BIOMETRY
             )
-            "biometryAny" -> AccessControlConfig(
-                policy = AccessControl.BIOMETRYANY,
+            "biometryAny" -> AccessControlConfigLegacy(
+                policy = AccessControlLegacy.BIOMETRYANY,
                 requireBiometric = true,
                 requireDeviceCredential = false,
                 allowedAuthenticators = Authenticators.BIOMETRIC_WEAK,
                 useStrongBox = false,
                 invalidateOnEnrollment = false,
-                securityLevel = SecurityLevel.BIOMETRY
+                securityLevel = SecurityLevelLegacy.BIOMETRY
             )
-            "devicePasscode" -> AccessControlConfig(
-                policy = AccessControl.DEVICEPASSCODE,
+            "devicePasscode" -> AccessControlConfigLegacy(
+                policy = AccessControlLegacy.DEVICEPASSCODE,
                 requireBiometric = false,
                 requireDeviceCredential = true,
                 allowedAuthenticators = Authenticators.DEVICE_CREDENTIAL,
                 useStrongBox = true,
                 invalidateOnEnrollment = false,
-                securityLevel = SecurityLevel.DEVICECREDENTIAL
+                securityLevel = SecurityLevelLegacy.DEVICECREDENTIAL
             )
-            "none" -> AccessControlConfig(
-                policy = AccessControl.NONE,
+            "none" -> AccessControlConfigLegacy(
+                policy = AccessControlLegacy.NONE,
                 requireBiometric = false,
                 requireDeviceCredential = false,
                 allowedAuthenticators = 0,
                 useStrongBox = false,
                 invalidateOnEnrollment = false,
-                securityLevel = SecurityLevel.SOFTWARE
+                securityLevel = SecurityLevelLegacy.SOFTWARE
             )
             else -> {
                 // Default to strongest configuration available
-                AccessControlConfig(
-                    policy = AccessControl.SECUREENCLAVEBIOMETRY,
+                AccessControlConfigLegacy(
+                    policy = AccessControlLegacy.SECUREENCLAVEBIOMETRY,
                     requireBiometric = true,
                     requireDeviceCredential = true,
                     allowedAuthenticators = Authenticators.BIOMETRIC_STRONG or Authenticators.DEVICE_CREDENTIAL,
                     useStrongBox = true,
                     invalidateOnEnrollment = true,
-                    securityLevel = SecurityLevel.STRONGBOX
+                    securityLevel = SecurityLevelLegacy.STRONGBOX
                 )
             }
         }
@@ -141,25 +141,25 @@ object AccessControlResolver {
 /**
  * Access control configuration resolved from user preference.
  */
-data class AccessControlConfig(
-    val policy: AccessControl,
+data class AccessControlConfigLegacy(
+    val policy: AccessControlLegacy,
     val requireBiometric: Boolean,
     val requireDeviceCredential: Boolean,
     val allowedAuthenticators: Int,
     val useStrongBox: Boolean,
     val invalidateOnEnrollment: Boolean,
-    val securityLevel: SecurityLevel
+    val securityLevel: SecurityLevelLegacy
 ) {
     val requiresAuthentication: Boolean
         get() = requireBiometric || requireDeviceCredential
 
-    fun withStrongBoxPreference(enabled: Boolean): AccessControlConfig {
+    fun withStrongBoxPreference(enabled: Boolean): AccessControlConfigLegacy {
         val newUseStrongBox = useStrongBox && enabled
         val newSecurityLevel = if (newUseStrongBox) {
             securityLevel
         } else {
             when (policy) {
-                AccessControl.SECUREENCLAVEBIOMETRY -> SecurityLevel.BIOMETRY
+                AccessControlLegacy.SECUREENCLAVEBIOMETRY -> SecurityLevelLegacy.BIOMETRY
                 else -> securityLevel
             }
         }
@@ -178,7 +178,7 @@ data class AccessControlConfig(
  *
  * Use to determine which features can be offered to the user.
  */
-object SecurityAvailabilityResolver {
+object SecurityAvailabilityResolverLegacy {
 
     /**
      * Detects available security capabilities.
@@ -188,16 +188,16 @@ object SecurityAvailabilityResolver {
      *
      * @example
      * ```kotlin
-     * val avail = SecurityAvailabilityResolver.detect(context)
+     * val avail = SecurityAvailabilityResolverLegacy.detect(context)
      * if (avail.hasStrongBox) {
      *   enableStrongBoxOption()
      * }
      * ```
      */
-    fun detect(context: Context): SecurityAvailability {
+    fun detect(context: Context): SecurityAvailabilityLegacy {
         // TODO: Implement biometric availability detection
         // For now, return conservative defaults
-        return SecurityAvailability(
+        return SecurityAvailabilityLegacy(
             hasStrongBox = true,  // Most Android 9+ devices have it
             hasBiometric = false,  // TODO: Check via BiometricManager
             hasDeviceCredential = false  // TODO: Check via KeyguardManager
@@ -208,7 +208,7 @@ object SecurityAvailabilityResolver {
 /**
  * Available security features on the device.
  */
-data class SecurityAvailability(
+data class SecurityAvailabilityLegacy(
     val hasStrongBox: Boolean,
     val hasBiometric: Boolean,
     val hasDeviceCredential: Boolean
