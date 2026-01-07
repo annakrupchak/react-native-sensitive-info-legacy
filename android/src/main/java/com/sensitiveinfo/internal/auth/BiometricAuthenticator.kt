@@ -6,7 +6,7 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators
 import androidx.biometric.BiometricPrompt
 import androidx.fragment.app.FragmentActivity
-import com.sensitiveinfo.internal.util.SensitiveInfoExceptionLegacyLegacy
+import com.sensitiveinfo.internal.util.SensitiveInfoExceptionLegacy
 import com.sensitiveinfo.internal.util.ActivityContextHolderLegacy
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
@@ -261,7 +261,7 @@ internal class BiometricAuthenticatorLegacy(
         val currentActivity = activity ?: ActivityContextHolderLegacy.getActivity()
         
         if (currentActivity == null) {
-            throw SensitiveInfoExceptionLegacyLegacy.ActivityUnavailable(
+            throw SensitiveInfoExceptionLegacy.ActivityUnavailable(
                 "FragmentActivity not available. " +
                 "Make sure to call ActivityContextHolderLegacy.setActivity() from MainActivity.onCreate(). " +
                 "Error: Authentication required an active fragmentActivity"
@@ -277,15 +277,15 @@ internal class BiometricAuthenticatorLegacy(
             // Biometric not available, try device credential manually
             val success = DeviceCredentialPromptFragmentLegacy.authenticate(currentActivity, prompt)
             if (success) return cipher
-            throw SensitiveInfoExceptionLegacyLegacy.AuthenticationCanceled()
+            throw SensitiveInfoExceptionLegacy.AuthenticationCanceled()
         }
 
         // Try BiometricPrompt (primary method for API 30+)
         return try {
             authenticateWithBiometricPrompt(currentActivity, prompt, cipher, supportsInlineDeviceCredential)
-        } catch (error: SensitiveInfoExceptionLegacyLegacy) {
+        } catch (error: SensitiveInfoExceptionLegacy) {
             // BiometricPrompt failed, try legacy device credential fallback
-            if (allowLegacyDeviceCredential && error !is SensitiveInfoExceptionLegacyLegacy.AuthenticationCanceled) {
+            if (allowLegacyDeviceCredential && error !is SensitiveInfoExceptionLegacy.AuthenticationCanceled) {
                 val success = DeviceCredentialPromptFragmentLegacy.authenticate(currentActivity, prompt)
                 if (success) return cipher
             }

@@ -8,8 +8,8 @@ import android.security.keystore.StrongBoxUnavailableException
 import android.security.keystore.UserNotAuthenticatedException
 import androidx.biometric.BiometricManager.Authenticators
 import com.sensitiveinfo.internal.auth.BiometricAuthenticatorLegacy
-import com.sensitiveinfo.internal.auth.AuthenticationPromptLegacyLegacy
-import com.sensitiveinfo.internal.util.SensitiveInfoExceptionLegacyLegacy
+import com.sensitiveinfo.internal.auth.AuthenticationPromptLegacy
+import com.sensitiveinfo.internal.util.SensitiveInfoExceptionLegacy
 import java.security.KeyStore
 import java.security.UnrecoverableKeyException
 import javax.crypto.Cipher

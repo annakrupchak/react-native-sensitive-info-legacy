@@ -7,19 +7,19 @@ import android.os.Build
 import android.util.Base64
 import androidx.biometric.BiometricManager.Authenticators
 import androidx.fragment.app.FragmentActivity
-import com.sensitiveinfo.internal.auth.BiometricAuthenticatorLegacyLegacy
-import com.sensitiveinfo.internal.auth.AuthenticationPromptLegacyLegacy
-import com.sensitiveinfo.internal.crypto.AccessResolutionLegacyLegacy
-import com.sensitiveinfo.internal.crypto.CryptoManagerLegacyLegacy
-import com.sensitiveinfo.internal.crypto.LegacyCryptoManagerLegacyLegacyLegacy
+import com.sensitiveinfo.internal.auth.BiometricAuthenticatorLegacy
+import com.sensitiveinfo.internal.auth.AuthenticationPromptLegacy
+import com.sensitiveinfo.internal.crypto.AccessResolutionLegacy
+import com.sensitiveinfo.internal.crypto.CryptoManagerLegacy
+import com.sensitiveinfo.internal.crypto.LegacyCryptoManagerLegacy
 import com.sensitiveinfo.internal.crypto.IVManagerLegacy
 import com.sensitiveinfo.internal.crypto.KeyGeneratorLegacy
-import com.sensitiveinfo.internal.util.SensitiveInfoExceptionLegacyLegacy
+import com.sensitiveinfo.internal.util.SensitiveInfoExceptionLegacy
 import com.sensitiveinfo.internal.util.ServiceNameResolverLegacy
-import com.sensitiveinfo.internal.util.AccessControlLegacyResolverLegacy
-import com.sensitiveinfo.internal.util.AccessControlLegacyConfigLegacyLegacy
-import com.sensitiveinfo.internal.util.AccessControlLegacyLegacy
-import com.sensitiveinfo.internal.util.SecurityLevelLegacyLegacy
+import com.sensitiveinfo.internal.util.AccessControlResolverLegacy
+import com.sensitiveinfo.internal.util.AccessControlConfigLegacy
+import com.sensitiveinfo.internal.util.AccessControlLegacy
+import com.sensitiveinfo.internal.util.SecurityLevelLegacy
 import com.sensitiveinfo.internal.util.ActivityContextHolderLegacy
 
 /**
@@ -238,7 +238,7 @@ class SecureStorageLegacy(
         // Also delete the key from keystore
         val keyAlias = generateKeyAlias(resolvedService, key)
         try {
-            val crypto = LegacyCryptoManagerLegacyLegacy(keyAlias)
+            val crypto = LegacyCryptoManagerLegacy(keyAlias)
             crypto.invalidateKey()
         } catch (e: Exception) {
             // Key may not exist, that's OK
@@ -305,7 +305,7 @@ class SecureStorageLegacy(
             val key = storageKey.removePrefix(prefix)
             val keyAlias = generateKeyAlias(resolvedService, key)
             try {
-                val crypto = LegacyCryptoManagerLegacyLegacy(keyAlias)
+                val crypto = LegacyCryptoManagerLegacy(keyAlias)
                 crypto.invalidateKey()
             } catch (e: Exception) {
                 // Key may not exist, continue
@@ -472,7 +472,7 @@ class SecureStorageLegacy(
         keyAlias: String,
         timestamp: Long
     ): StorageMetadataLegacy {
-        val crypto = LegacyCryptoManagerLegacyLegacy(keyAlias)
+        val crypto = LegacyCryptoManagerLegacy(keyAlias)
         val encrypted = crypto.encrypt(value.toByteArray(Charsets.UTF_8))
 
         val storedAccessControlLegacy = accessControl ?: accessConfig.preferenceName()
@@ -628,7 +628,7 @@ class SecureStorageLegacy(
             }
         }
 
-        val crypto = LegacyCryptoManagerLegacyLegacy(keyAlias)
+        val crypto = LegacyCryptoManagerLegacy(keyAlias)
         val plaintext = crypto.decrypt(ciphertext, iv)
 
         val migrated = version < LEGACY_METADATA_VERSION

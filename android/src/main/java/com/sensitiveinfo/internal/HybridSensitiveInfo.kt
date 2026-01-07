@@ -3,11 +3,11 @@ package com.sensitiveinfo.internal
 import android.content.Context
 import androidx.fragment.app.FragmentActivity
 import com.sensitiveinfo.internal.storage.SecureStorageLegacy
-import com.sensitiveinfo.internal.storage.StorageResultLegacyLegacy
+import com.sensitiveinfo.internal.storage.StorageResultLegacy
 import com.sensitiveinfo.internal.storage.StorageMetadataLegacy
-import com.sensitiveinfo.internal.util.SensitiveInfoExceptionLegacyLegacy
+import com.sensitiveinfo.internal.util.SensitiveInfoExceptionLegacy
 import com.sensitiveinfo.internal.util.ActivityContextHolderLegacy
-import com.sensitiveinfo.internal.auth.AuthenticationPromptLegacyLegacy
+import com.sensitiveinfo.internal.auth.AuthenticationPromptLegacy
 
 /**
  * HybridSensitiveInfo.kt

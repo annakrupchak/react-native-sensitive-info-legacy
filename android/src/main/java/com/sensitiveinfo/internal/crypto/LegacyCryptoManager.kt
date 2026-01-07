@@ -2,7 +2,7 @@ package com.sensitiveinfo.internal.crypto
 
 import android.os.Build
 import android.security.keystore.KeyPermanentlyInvalidatedException
-import com.sensitiveinfo.internal.util.SensitiveInfoExceptionLegacyLegacy
+import com.sensitiveinfo.internal.util.SensitiveInfoExceptionLegacy
 import java.security.InvalidKeyException
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec

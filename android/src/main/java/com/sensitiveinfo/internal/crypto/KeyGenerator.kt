@@ -3,7 +3,7 @@ package com.sensitiveinfo.internal.crypto
 import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
-import com.sensitiveinfo.internal.util.SensitiveInfoExceptionLegacyLegacy
+import com.sensitiveinfo.internal.util.SensitiveInfoExceptionLegacy
 import javax.crypto.KeyGenerator
 import java.security.KeyStore
 

@@ -4,8 +4,8 @@ import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import androidx.biometric.BiometricManager.Authenticators
-import com.sensitiveinfo.internal.util.SensitiveInfoExceptionLegacyLegacy
-import com.sensitiveinfo.internal.util.SecurityAvailabilitySnapshotLegacyLegacy
+import com.sensitiveinfo.internal.util.SensitiveInfoExceptionLegacy
+import com.sensitiveinfo.internal.util.SecurityAvailabilitySnapshotLegacy
 
 /**
  * Centralizes Android API-level-specific key authentication configuration.

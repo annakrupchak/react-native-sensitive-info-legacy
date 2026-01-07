@@ -6,10 +6,10 @@ import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.bridge.Arguments
-import com.sensitiveinfo.internal.HybridSensitiveInfoLegacyLegacy
-import com.sensitiveinfo.internal.auth.AuthenticationPromptLegacyLegacy
-import com.sensitiveinfo.internal.util.SensitiveInfoExceptionLegacyLegacy
-import com.sensitiveinfo.internal.util.ActivityContextHolderLegacyLegacy
+import com.sensitiveinfo.internal.HybridSensitiveInfoLegacy
+import com.sensitiveinfo.internal.auth.AuthenticationPromptLegacy
+import com.sensitiveinfo.internal.util.SensitiveInfoExceptionLegacy
+import com.sensitiveinfo.internal.util.ActivityContextHolderLegacy
 import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
